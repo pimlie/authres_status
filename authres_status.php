@@ -293,8 +293,8 @@ class authres_status extends rcube_plugin
                     if (preg_match('/^\s*((' . implode("|", self::$RFC5451_authentication_methods) . ')\s*(?:\/\s*1\s*)?=\s*(' . implode("|", array_keys(self::$RFC5451_authentication_results)) . ')(\s*))/i', $resinfo, $m, PREG_OFFSET_CAPTURE)) {
                         $parsed_resinfo = array(
                             'title'  => trim(substr($header_parts[$n], $m[1][1], strlen($m[1][0]))),
-                            'method' => $m[2][0],
-                            'result' => $m[3][0],
+                            'method' => strtolower($m[2][0]),
+                            'result' => strtolower($m[3][0]),
                             'reason' => trim(substr($header_parts[$n], $m[4][1], strlen($m[4][0]))),
                             'props'  => array()
                         );
@@ -304,7 +304,7 @@ class authres_status extends rcube_plugin
                         if (preg_match_all('/\G\s*(?:(' . implode("|", self::$RFC5451_ptypes) . ')\s*\.\s*(' . implode("|", self::$RFC5451_properties) . ')\s*=\s*)?((?:"(?:[^"\\\\]++|\\\\.)*+"|[^\s"]++)++)/is', $propspec, $m)) {
                             foreach (array_filter($m[1]) as $k => $ptype) {
                                 // a quoted value is used without the quotes
-                                $parsed_resinfo['props'][$ptype][$m[2][$k]] = preg_replace('/^"([^"\\\\]*)"$/', '$1', $m[3][$k]);
+                                $parsed_resinfo['props'][strtolower($ptype)][strtolower($m[2][$k])] = preg_replace('/^"([^"\\\\]*)"$/', '$1', $m[3][$k]);
                             }
                         }
 

@@ -166,6 +166,16 @@ class Rfc8601Test extends TestCase
                 ['dkim=pass']
             ],
 
+            // keywords are case-insensitive
+            'uppercase method and result' => [
+                'example.com; DKIM=Pass header.d=example.com',
+                ['dkim=pass header.d=example.com']
+            ],
+            'uppercase ptype and property' => [
+                'example.com; dkim=pass Header.D=Example.COM',
+                ['dkim=pass header.d=Example.COM']
+            ],
+
             // authserv-id
             'no authserv-id' => [
                 'dkim=pass header.d=example.com; spf=pass smtp.mailfrom=example.com',
