@@ -231,7 +231,8 @@ class authres_status extends rcube_plugin
             $header_parts = $resinfos = array('');
             $n = $depth = 0;
             $quoted = $escaped = false;
-            foreach (str_split($header) as $char) {
+            for ($i = 0, $len = strlen($header); $i < $len; $i++) {
+                $char = $header[$i];
                 $in_comment = $depth;
                 if ($escaped) {
                     $escaped = false;
