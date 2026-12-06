@@ -1,34 +1,34 @@
 <?php
 
 $labels = array();
-$labels['nosignature'] = 'Zanyariya îmzeyê tune ye';
-$labels['noauthresults'] = 'Îmze hat dîtin lê sernivîsa encamên mafdayînê tune ye. Pirsgirêka sazkariyên rajegirê?';
-$labels['signaturepass'] = 'Îmze(yên) derbasdar ji navpera şander. Hatine piştrastkirin ji aliyê';
-$labels['partialpass'] = 'Some signatures are invalid but at least one is valid for the sender\'s domain. verified by ';
-$labels['thirdparty'] = 'Signed by third party, signature is present but for different domain than from address. verified for ';
-$labels['temporaryinvalid'] = 'Signature is (temporarily) not valid! verified by ';
-$labels['invalidsignature'] = 'Îmze ne derbasdar e! hat rastandin ji';
+$labels['nosignature'] = 'Zanyariya îmzeyê tine ye';
+$labels['noauthresults'] = 'Îmze hat dîtin lê sernivîsa encamên mafdayînê tine ye. Pirsgirêka sazkariyên rajegirê ye?';
+$labels['signaturepass'] = 'Îmzeyên derbasdar ji navpera şander. Hatine piştrastkirin ji aliyê';
+$labels['partialpass'] = 'Hinek îmze nederbasdar in, lê herî kêm yek ji bo navpera şander derbasdar e. Hatiye piştrastkirin ji aliyê';
+$labels['thirdparty'] = 'Ji aliyê sêyem ve hatiye îmzekirin; îmze heye lê ji bo navperekî cûda yê navnîşana şandinê ye. Hatiye piştrastkirin ji bo';
+$labels['temporaryinvalid'] = 'Îmze (bi demkî) nederbasdar e! Hatiye piştrastkirin ji aliyê';
+$labels['invalidsignature'] = 'Îmze ne derbasdar e! Hatiye piştrastkirin ji aliyê';
 
 $labels['for'] = 'ji bo';
 $labels['by'] = 'bi riya';
 
-$labels['section_title']  = 'Authenticaton Status';
-$labels['column_title']  = 'Auth. Result';
+$labels['section_title']  = 'Rewşa pejirandinê';
+$labels['column_title']  = 'Encama rastandinê';
 
-$labels['title_enable_column']  = 'Enable Column';
-$labels['label_enable_column']  = 'Enable authentication result column in message list';
-$labels['label_fallback_verifier'] = 'Use internal DKIM verifier (if signature found but no auth. results header)';
+$labels['title_enable_column']  = 'Stûnê çalak bike';
+$labels['label_enable_column']  = 'Stûna encama rastandinê di lîsteya peyaman de çalak bike';
+$labels['label_fallback_verifier'] = 'Piştrastkara DKIM a navxweyî bi kar bîne (ku îmze hebe lê sernavê encama rastandinê tine be)';
 
-$labels['title_trusted_mtas'] = 'Trusted mta\'s';
-$labels['label_trusted_mtas'] = 'Comma separated authserv-id list of mta\'s you trust. Only results from these mta\'s will be shown';
+$labels['title_trusted_mtas'] = 'MTAyên pêbawer';
+$labels['label_trusted_mtas'] = 'Lîsteya bi bêhnokan veqetandî ya nasnameyên authserv-id ên MTAyên ku tu pêbawer î. Tenê encamên ji van MTAyan wê werin nîşandan.';
 
-$labels['title_include_status'] = 'Tenê rewşên pêşde bide nîşan';
-$labels['label_include_status1']  = 'Îmze nehat dîtin';
-$labels['label_include_status2']  = 'Signature found but no auth. results header';
-$labels['label_include_status4']  = 'Hemû îmze ji rastadinê derbas bûn ';
-$labels['label_include_status8']  = 'At least one signature passed validation';
-$labels['label_include_status16']  = 'Third party signature';
-$labels['label_include_status32']  = 'Signature temporary failed';
-$labels['label_include_status64']  = 'Signature permanently failed';
+$labels['title_include_status'] = 'Tenê van rewşan nîşan bide';
+$labels['label_include_status1']  = 'Ti îmze nehatin dîtin';
+$labels['label_include_status2']  = 'Îmze hate dîtin, lê sernavê encamên pejirandinê tine ye';
+$labels['label_include_status4']  = 'Hemû îmzeyan pejirandin derbas kirin';
+$labels['label_include_status8']  = 'Herî kêm yek îmze pejirandin derbas kir';
+$labels['label_include_status16']  = 'Îmzeya aliyê sêyem';
+$labels['label_include_status32']  = 'Îmze bi demkî têk çû';
+$labels['label_include_status64']  = 'Îmze bi herdemî têk çû';
 
 ?>
