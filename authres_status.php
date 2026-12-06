@@ -344,8 +344,12 @@ class authres_status extends rcube_plugin
                     } elseif ($result['method'] === 'spf') {
                         $pvalue = $smtp['mailfrom'] ?? '';
                     } elseif ($result['method'] === 'auth') {
-                        // mailfrom is used with smtp.auth results (RFC-4954)
-                        $pvalue = $smtp['mailfrom'] ?? '';
+                        $pvalue = $smtp['auth'] ?? '';
+
+                        if ($pvalue !== $authorEmail) {
+                            // auth can be a login name, mailfrom is used with smtp.auth results (RFC-4954)
+                            $pvalue = $smtp['mailfrom'] ?? $pvalue;
+                        }
                     }
 
                     if ($result['method'] === 'auth') {

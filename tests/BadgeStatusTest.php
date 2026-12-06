@@ -105,6 +105,7 @@ class BadgeStatusTest extends TestCase
             'spf softfail' => [$alice, 'mail.example.net; spf=softfail smtp.mailfrom=alice@example.org', 'temporaryinvalid'],
 
             // smtp auth
+            'auth with only smtp.auth' => ['sender@example.net', 'example.com; auth=pass (cram-md5) smtp.auth=sender@example.net', 'signaturepass'],
             'auth without properties and no author' => ['', 'example.com; auth=pass', 'thirdparty'],
 
             // none next to other results
