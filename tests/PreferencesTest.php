@@ -92,6 +92,13 @@ class PreferencesTest extends TestCase
         return $plugin;
     }
 
+    public function test_labels_are_escaped_and_linked_to_their_field()
+    {
+        $options = $this->blocks([])['authrestrusted']['options'];
+
+        $this->assertSame('<label for="trusted_mtas">Comma separated authserv-id list of mta&#039;s you trust. Only results from these mta&#039;s will be shown</label>', $options['trusted_mtas']['title']);
+    }
+
     protected function save($post)
     {
         $_POST = $post;

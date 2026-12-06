@@ -47,6 +47,11 @@ class rcmail
     {
         return 'UTF-8';
     }
+
+    public static function Q($str, $mode = 'strict', $newlines = true)
+    {
+        return rcube_utils::rep_specialchars_output($str, 'html', $mode, $newlines);
+    }
 }
 
 class_alias('rcmail', 'rcube'); // used by rcube_utils

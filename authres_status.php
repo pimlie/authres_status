@@ -108,31 +108,44 @@ class authres_status extends rcube_plugin
             $rcmail = rcmail::get_instance();
 
             if ($this->override['column']) {
-                $args['blocks']['authrescolumn']['name'] = $this->gettext('title_enable_column');
-
-                $args['blocks']['authrescolumn']['options']['enable']['title'] = $this->gettext('label_enable_column');
                 $input = new html_checkbox(['name' => '_enable_authres_status_column', 'id' => 'enable_authres_status_column', 'value' => 1]);
-                $args['blocks']['authrescolumn']['options']['enable']['content'] = $input->show($rcmail->config->get('enable_authres_status_column'));
+                $args['blocks']['authrescolumn'] = [
+                    'name' => rcube::Q($this->gettext('title_enable_column')),
+                    'options' => [
+                        'enable' => [
+                            'title' => html::label('enable_authres_status_column', rcube::Q($this->gettext('label_enable_column'))),
+                            'content' => $input->show($rcmail->config->get('enable_authres_status_column')),
+                        ],
+                    ],
+                ];
             }
 
             if ($this->override['trusted_mtas']) {
-                $args['blocks']['authrestrusted']['name'] = $this->gettext('title_trusted_mtas');
-                
-                $args['blocks']['authrestrusted']['options']['trusted_mtas']['title'] = $this->gettext('label_trusted_mtas');
                 $input = new html_inputfield(['name' => '_trusted_mtas', 'id' => 'trusted_mtas']);
-                $args['blocks']['authrestrusted']['options']['trusted_mtas']['content'] = $input->show(implode(",", (array)$rcmail->config->get('trusted_mtas')));
+                $args['blocks']['authrestrusted'] = [
+                    'name' => rcube::Q($this->gettext('title_trusted_mtas')),
+                    'options' => [
+                        'trusted_mtas' => [
+                            'title' => html::label('trusted_mtas', rcube::Q($this->gettext('label_trusted_mtas'))),
+                            'content' => $input->show(implode(",", (array)$rcmail->config->get('trusted_mtas'))),
+                        ],
+                    ],
+                ];
             }
 
             if ($this->override['statuses']) {
-                $statuses = [1, 2, 4, 8, 16, 32, 64];
                 $show_statuses = $this->show_statuses();
+                $args['blocks']['authresstatus'] = [
+                    'name' => rcube::Q($this->gettext('title_include_status')),
+                    'options' => [],
+                ];
 
-                foreach ($statuses as $status) {
-                    $args['blocks']['authresstatus']['name'] = $this->gettext('title_include_status');
-
-                    $args['blocks']['authresstatus']['options']['enable' . $status]['title'] = $this->gettext('label_include_status' . $status);
+                foreach ([1, 2, 4, 8, 16, 32, 64] as $status) {
                     $input = new html_checkbox(['name' => '_show_statuses[]', 'id' => 'enable_authres_status_' . $status, 'value' => $status]);
-                    $args['blocks']['authresstatus']['options']['enable' . $status]['content'] = $input->show(($show_statuses & $status));
+                    $args['blocks']['authresstatus']['options']['enable' . $status] = [
+                        'title' => html::label('enable_authres_status_' . $status, rcube::Q($this->gettext('label_include_status' . $status))),
+                        'content' => $input->show($show_statuses & $status),
+                    ];
                 }
             }
         }
