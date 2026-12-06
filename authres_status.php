@@ -269,12 +269,11 @@ class authres_status extends rcube_plugin
             $trusted = preg_match('/^\s*("?)([^\s"]+)\1(\s+\d+)?\s*$/', $resinfos[0], $m) && in_array(strtolower($m[2]), array_map('strtolower', $this->trusted_mtas), true);
             if (!count($this->trusted_mtas) || $trusted) {
                 foreach ($resinfos as $n => $resinfo) {
-                    if (preg_match('/^\s*((' . implode("|", self::$RFC5451_authentication_methods) . ')\s*(?:\/\s*1\s*)?=\s*(' . implode("|", array_keys(self::$RFC5451_authentication_results)) . ')(?![\w-])(\s*))/i', $resinfo, $m, PREG_OFFSET_CAPTURE)) {
+                    if (preg_match('/^\s*((' . implode("|", self::$RFC5451_authentication_methods) . ')\s*(?:\/\s*1\s*)?=\s*(' . implode("|", array_keys(self::$RFC5451_authentication_results)) . ')(?![\w-])\s*)/i', $resinfo, $m, PREG_OFFSET_CAPTURE)) {
                         $parsed_resinfo = array(
                             'title'  => trim(substr($header_parts[$n], $m[1][1], strlen($m[1][0]))),
                             'method' => strtolower($m[2][0]),
                             'result' => strtolower($m[3][0]),
-                            'reason' => trim(substr($header_parts[$n], $m[4][1], strlen($m[4][0]))),
                             'props'  => array()
                         );
 
@@ -299,7 +298,7 @@ class authres_status extends rcube_plugin
     public function get_authentication_status($headers, $show_statuses = self::STATUS_ALL)
     {
         $dmarcFailed = false;
-        $thirdTitle = '';
+        $title = $thirdTitle = '';
 
         // Extract emailaddress from From: header
         $from = rcube_mime::decode_address_list((string) $headers->from, 1, false);
@@ -310,7 +309,6 @@ class authres_status extends rcube_plugin
         if ($hasAuthenticationResultHeaders) {
             $results = $this->rfc5451_extract_authresheader($headers->others['authentication-results']);
             $status = 0;
-            $title = '';
 
             foreach ($results as $result) {
                 $resultStatus = self::$RFC5451_authentication_results[$result['result']] ?? self::STATUS_FAIL;
@@ -417,7 +415,7 @@ class authres_status extends rcube_plugin
 
         if ($show_statuses & $status) {
             // not every translation ends with a space
-            $title = trim(trim($this->gettext($alt)) . ' ' . ($title ?? ''));
+            $title = trim(trim($this->gettext($alt)) . ' ' . $title);
             return html::img(array('src' => $this->image_url($image), 'alt' => $alt, 'title' => $title, 'class' => 'authres-status-img')) . ' ';
         }
 
