@@ -262,7 +262,7 @@ class authres_status extends rcube_plugin
             $trusted = preg_match('/^\s*("?)([^\s"]+)\1(\s+\d+)?\s*$/', $resinfos[0], $m) && in_array(strtolower($m[2]), array_map('strtolower', $this->trusted_mtas), true);
             if (!count($this->trusted_mtas) || $trusted) {
                 foreach ($resinfos as $n => $resinfo) {
-                    if (preg_match('/^\s*((' . implode("|", self::$RFC5451_authentication_methods) . ')\s*(?:\/\s*1\s*)?=\s*(' . implode("|", array_keys(self::$RFC5451_authentication_results)) . ')(\s*))/i', $resinfo, $m, PREG_OFFSET_CAPTURE)) {
+                    if (preg_match('/^\s*((' . implode("|", self::$RFC5451_authentication_methods) . ')\s*(?:\/\s*1\s*)?=\s*(' . implode("|", array_keys(self::$RFC5451_authentication_results)) . ')(?![\w-])(\s*))/i', $resinfo, $m, PREG_OFFSET_CAPTURE)) {
                         $parsed_resinfo = array(
                             'title'  => trim(substr($header_parts[$n], $m[1][1], strlen($m[1][0]))),
                             'method' => strtolower($m[2][0]),

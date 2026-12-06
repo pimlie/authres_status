@@ -211,6 +211,14 @@ class Rfc8601Test extends TestCase
                 'example.com; dkim=bogus header.d=example.com; spf=pass smtp.mailfrom=example.com',
                 ['spf=pass smtp.mailfrom=example.com']
             ],
+            'unknown result which starts with a known one' => [
+                'example.com; dkim=passed header.d=example.com; spf=passive smtp.mailfrom=example.com; dmarc=failover header.from=example.com; dkim=nonexistent; dkim=pass-through',
+                []
+            ],
+            'result followed by a comment' => [
+                'example.com; dkim=pass(good signature) header.d=example.com',
+                ['dkim=pass header.d=example.com']
+            ],
 
             // headers as added by well known providers
             'microsoft 365' => [
