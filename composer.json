@@ -1,8 +1,8 @@
 {
     "name": "pimlie/authres_status",
     "type": "roundcube-plugin",
-    "description": "This authres_status plugin checks the Authentication-Results headers of your emails and displays the verification status. The verification status is displayed when you read an email, but you can also add a column to your message list.",
-    "keywords": ["authentication","results","dkim","domainkeys","spf","sender-id","rfc5451"],
+    "description": "This authres_status plugin checks the Authentication-Results headers of your emails and displays the verification status. The verification status is displayed when you read an email, but you can also show it next to the sender in your message list.",
+    "keywords": ["authentication","results","dkim","domainkeys","spf","sender-id","rfc8601"],
     "homepage": "https://github.com/pimlie/authres_status",
     "license": "GPL-3.0-or-later",
     "authors": [
@@ -13,7 +13,8 @@
         }
     ],
     "require": {
-        "roundcube/plugin-installer": ">=0.1.3"
+        "php": ">=8.0",
+        "roundcube/plugin-installer": "~0.3.1"
     },
     "require-dev": {
         "phpunit/phpunit": "^9.0",
@@ -21,8 +22,7 @@
     },
     "autoload-dev": {
         "psr-4": {
-             "": "./",
-             "AuthresStatusTest\\": "tests/"
+             "": "./"
         }
     },
     "support": {
@@ -32,7 +32,7 @@
     },
     "extra": {
         "roundcube": {
-             "min-version": "1.0.0"
+             "min-version": "1.6.0"
         }
     },
     "scripts": {
