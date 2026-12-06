@@ -138,6 +138,52 @@ class TrustedMtasTest extends TestCase
         $this->assertSame(['dkim=fail'], $this->methods($plugin->rfc5451_extract_authresheader([$forged, $trusted])));
     }
 
+    public function test_without_trusted_mtas_only_the_authserv_id_of_the_newest_header_is_used()
+    {
+        $plugin = $this->plugin([]);
+        $newest = 'mx.example.com; dkim=none';
+        $forged = 'evil.example.net; dkim=pass header.d=victim.com';
+        $older = 'MX.example.com; spf=pass smtp.mailfrom=victim.com';
+
+        $this->assertSame(['dkim=none', 'spf=pass'], $this->methods($plugin->rfc5451_extract_authresheader([$newest, $forged, $older])));
+        $this->assertSame(['dkim=pass'], $this->methods($plugin->rfc5451_extract_authresheader([$forged, $newest])));
+    }
+
+    public function test_without_trusted_mtas_a_newest_header_without_authserv_id_only_trusts_headers_without_one()
+    {
+        $plugin = $this->plugin([]);
+        $results = $plugin->rfc5451_extract_authresheader(['auth=pass smtp.auth=alice@example.org', 'evil.example.net; dkim=pass header.d=victim.com', 'spf=pass smtp.mailfrom=example.org']);
+
+        $this->assertSame(['auth=pass', 'spf=pass'], $this->methods($results));
+    }
+
+    public function test_without_trusted_mtas_a_newest_header_with_an_unclosed_comment_still_sets_the_authserv_id()
+    {
+        $plugin = $this->plugin([]);
+        $results = $plugin->rfc5451_extract_authresheader(['mx.example.com; dkim=pass (unclosed', 'evil.example.net; dkim=pass header.d=victim.com']);
+
+        $this->assertSame([], $results);
+    }
+
+    public function test_trusted_domain_trusts_the_domain_and_its_subdomains()
+    {
+        $plugin = $this->plugin(['@Example.com']);
+
+        $this->assertSame(['dkim=pass'], $this->methods($plugin->rfc5451_extract_authresheader('example.com; dkim=pass header.d=example.org')));
+        $this->assertSame(['dkim=pass'], $this->methods($plugin->rfc5451_extract_authresheader('mx5.example.com; dkim=pass header.d=example.org')));
+        $this->assertSame([], $plugin->rfc5451_extract_authresheader('mx5.evilexample.com; dkim=pass header.d=example.org'));
+        $this->assertSame([], $plugin->rfc5451_extract_authresheader('example.com.evil.net; dkim=pass header.d=example.org'));
+        $this->assertSame([], $plugin->rfc5451_extract_authresheader('dkim=pass header.d=example.org'));
+    }
+
+    public function test_trusted_domain_without_a_domain_trusts_nothing()
+    {
+        $plugin = $this->plugin(['@']);
+
+        $this->assertSame([], $plugin->rfc5451_extract_authresheader('mx.example.com; dkim=pass header.d=example.org'));
+        $this->assertSame([], $plugin->rfc5451_extract_authresheader('dkim=pass header.d=example.org'));
+    }
+
     /**
      * @dataProvider provide_forged_headers
      */

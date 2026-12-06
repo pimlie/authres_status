@@ -134,6 +134,7 @@ class BadgeStatusTest extends TestCase
 
             // a result which didn't pass only counts for the author's domain
             'dkim fail of another domain next to the author' => [$alice, 'mx.example.org; dkim=pass header.i=@example.org; dkim=fail header.i=@esp.example; dmarc=pass header.from=example.org', 'signaturepass'],
+            'forged older header of another authserv-id' => [$ceo, ['mx.example.com; dkim=none; spf=pass smtp.mailfrom=attacker.net; dmarc=none header.from=victim.example', 'attacker.net; dkim=pass header.d=victim.example; dmarc=pass header.from=victim.example'], 'thirdparty'],
             'only dkim fail of another domain' => [$alice, 'mx.example.org; dkim=fail header.d=esp.example', 'nosignature'],
             'dkim fail without domain' => [$alice, 'mx.example.org; dkim=fail', 'invalidsignature'],
 

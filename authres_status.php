@@ -253,6 +253,8 @@ class authres_status extends rcube_plugin
             $headers = [$headers];
         }
 
+        // without trusted_mtas only the authserv-id of the newest header is trusted, older headers can be added by the sender (RFC 8601 section 5)
+        $trusted_mtas = array_map('strtolower', $this->trusted_mtas);
         $results = [];
         $size = 0;
         foreach ($headers as $header) {
@@ -290,14 +292,21 @@ class authres_status extends rcube_plugin
                 $resinfos[$n] .= $depth || $in_comment ? ' ' : $char;
             }
 
+            // the header starts with an authserv-id, optionally followed by a version (RFC 8601 section 2.5)
+            $authserv_id = preg_match('/^[ \t\r\n]*("?)([^\x00-\x20"\x7f]+)\1([ \t\r\n]+\d+)?[ \t\r\n]*$/', $resinfos[0], $m) ? strtolower($m[2]) : '';
+            if (!$trusted_mtas) {
+                $trusted_mtas = [$authserv_id];
+            }
+
             // a comment or quoted string which is not closed could hide a result
             if ($depth || $quoted) {
                 continue;
             }
 
-            // with trusted_mtas the header should start with a trusted authserv-id, optionally followed by a version (RFC 8601 section 2.5)
-            $trusted = preg_match('/^[ \t\r\n]*("?)([^\x00-\x20"\x7f]+)\1([ \t\r\n]+\d+)?[ \t\r\n]*$/', $resinfos[0], $m) && in_array(strtolower($m[2]), array_map('strtolower', $this->trusted_mtas), true);
-            if (!count($this->trusted_mtas) || $trusted) {
+            // @example.com trusts example.com and all its subdomains
+            $trusted = in_array($authserv_id, $trusted_mtas, true)
+                || ($authserv_id !== '' && array_filter($trusted_mtas, fn($mta) => str_starts_with($mta, '@') && str_ends_with('.' . $authserv_id, '.' . substr($mta, 1))));
+            if ($trusted) {
                 foreach ($resinfos as $n => $resinfo) {
                     if (preg_match('/^\s*((' . implode("|", self::$RFC5451_authentication_methods) . ')\s*(?:\/\s*1\s*)?=\s*(' . implode("|", array_keys(self::$RFC5451_authentication_results)) . ')(?![\w-])\s*)/i', $resinfo, $m, PREG_OFFSET_CAPTURE)) {
                         $parsed_resinfo = [

@@ -61,7 +61,8 @@ class Rfc8601Test extends TestCase
                     'example.com; dkim=pass reason="good signature" header.i=@mail-router.example.net; dkim=fail reason="bad signature" header.i=@newyork.example.com',
                     'example.net; dkim=pass (good signature) header.i=@newyork.example.com'
                 ],
-                ['dkim=pass header.i=@mail-router.example.net', 'dkim=fail header.i=@newyork.example.com', 'dkim=pass header.i=@newyork.example.com']
+                // without trusted_mtas the older header of another authserv-id is ignored
+                ['dkim=pass header.i=@mail-router.example.net', 'dkim=fail header.i=@newyork.example.com']
             ],
             'B.7 comment-heavy' => [
                 'foo.example.net (foobar) 1 (baz); dkim (Because I like it) / 1 (One yay) = (wait for it) fail policy (A dot can go here) . (like that) expired (this surprised me) = (as I wasn\'t expecting it) 1362471462',
@@ -198,7 +199,7 @@ class Rfc8601Test extends TestCase
                 ['spf=pass smtp.mailfrom=example.com']
             ],
             'more than one header' => [
-                ['mx.example.com; dkim=pass header.d=example.com', 'mx.example.net; spf=fail smtp.mailfrom=example.com'],
+                ['mx.example.com; dkim=pass header.d=example.com', 'mx.example.com; spf=fail smtp.mailfrom=example.com'],
                 ['dkim=pass header.d=example.com', 'spf=fail smtp.mailfrom=example.com']
             ],
 
