@@ -175,9 +175,12 @@ class authres_status extends rcube_plugin
                 $authres_flags = array();
 
                 $show_statuses = $this->show_statuses();
+                $search_set = $rcmail->storage->get_search_set();
                 foreach ($p['messages'] as $message) {
                     $img_status = $this->get_authentication_status($message, $show_statuses);
-                    $authres_flags[$message->uid] = $img_status;
+                    // the rows of a search in multiple folders get the folder added to their uid
+                    $uid = $message->uid . (empty($search_set[1]->multi) ? '' : '-' . $message->folder);
+                    $authres_flags[$uid] = $img_status;
                 }
 
                 $rcmail->output->set_env('authres_flags', $authres_flags);
