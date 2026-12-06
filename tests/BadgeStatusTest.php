@@ -159,6 +159,26 @@ EOT;
         $this->assertEquals($expected, $result);
     }
 
+    public function test_filter_uses_shown_status()
+    {
+        $plugin = new authres_status();
+
+        // shown as pass
+        $headers = $this->create_header_object('mx.example.org; dkim=pass header.d=example.org; arc=pass', 'Alice <alice@example.org>');
+        $this->assertNotEmpty($plugin->get_authentication_status($headers, authres_status::STATUS_PASS));
+        $this->assertEmpty($plugin->get_authentication_status($headers, authres_status::STATUS_THIRD));
+
+        // shown as temporary invalid
+        $headers = $this->create_header_object('mx.example.org; dkim=pass header.d=esp.example; spf=softfail smtp.mailfrom=example.org', 'Alice <alice@example.org>');
+        $this->assertNotEmpty($plugin->get_authentication_status($headers, authres_status::STATUS_WARN));
+        $this->assertEmpty($plugin->get_authentication_status($headers, authres_status::STATUS_THIRD));
+
+        // shown as invalid
+        $headers = $this->create_header_object('mx.example.org; dkim=pass header.d=example.org; dmarc=fail header.from=example.org', 'Alice <alice@example.org>');
+        $this->assertNotEmpty($plugin->get_authentication_status($headers, authres_status::STATUS_FAIL));
+        $this->assertEmpty($plugin->get_authentication_status($headers, authres_status::STATUS_PASS));
+    }
+
     protected function create_header_object($authres_header, $from)
     {
         $headers = new stdClass;

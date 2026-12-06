@@ -398,6 +398,7 @@ class authres_status extends rcube_plugin
             $image = 'status_nores.png';
             $alt = 'noauthresults';
         } elseif (($status == self::STATUS_PASS) || ($status == self::STATUS_PASS + self::STATUS_THIRD)) {
+            $status = self::STATUS_PASS;
             $image = 'status_pass.png';
             $alt = 'signaturepass';
         } else {
@@ -409,9 +410,11 @@ class authres_status extends rcube_plugin
                 $image = 'status_partial_pass.png';
                 $alt = 'partialpass';
             } elseif ($status >= self::STATUS_FAIL) {
+                $status = self::STATUS_FAIL;
                 $image = 'status_fail.png';
                 $alt = 'invalidsignature';
             } elseif ($status >= self::STATUS_WARN) {
+                $status = self::STATUS_WARN;
                 $image = 'status_warn.png';
                 $alt = 'temporaryinvalid';
             } elseif ($status >= self::STATUS_THIRD) {
