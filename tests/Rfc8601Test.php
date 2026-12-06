@@ -248,19 +248,39 @@ class Rfc8601Test extends TestCase
     public function test_long_header_is_parsed()
     {
         $plugin = new authres_status();
-        $results = $plugin->rfc5451_extract_authresheader('example.com; dkim=pass (' . str_repeat('a; ', 15000) . ') header.d=example.com header.b=' . str_repeat('A', 15000));
+        $results = $plugin->rfc5451_extract_authresheader('example.com; dkim=pass (' . str_repeat('a; ', 1500) . ') header.d=example.com header.b=' . str_repeat('A', 3000));
 
         $this->assertSame(['d' => 'example.com'], $results[0]['props']['header']);
     }
 
-    public function test_huge_header_is_ignored()
+    public function test_headers_after_the_max_size_are_ignored()
     {
         $plugin = new authres_status();
         $results = $plugin->rfc5451_extract_authresheader([
-            'example.com; dkim=pass header.d=example.com header.b=' . str_repeat('A', 65536),
             'example.com; spf=pass smtp.mailfrom=example.com',
+            'example.com; dkim=pass header.d=example.com header.b=' . str_repeat('A', 65536),
+            'example.com; dmarc=pass header.from=example.com',
         ]);
 
         $this->assertSame(['spf'], array_column($results, 'method'));
+    }
+
+    public function test_headers_of_a_forwarded_message_are_parsed()
+    {
+        // one header per hop, like gmail with arc
+        $header = 'mx.example.net; arc=pass (i=1 spf=pass spfdomain=example.com dkim=pass dkdomain=example.com dmarc=pass fromdomain=example.com); dkim=pass header.i=@example.com header.s=sel header.b=' . str_repeat('A', 1200) . '; spf=pass smtp.mailfrom=example.com';
+
+        $plugin = new authres_status();
+        $results = $plugin->rfc5451_extract_authresheader(array_fill(0, 30, $header));
+
+        $this->assertCount(90, $results);
+    }
+
+    public function test_title_is_cut_off()
+    {
+        $plugin = new authres_status();
+        $results = $plugin->rfc5451_extract_authresheader('example.com; dkim=pass (' . str_repeat('"', 1000) . ') header.d=example.com');
+
+        $this->assertSame(200, strlen($results[0]['title']));
     }
 }
