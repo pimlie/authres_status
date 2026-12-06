@@ -241,9 +241,9 @@ EOT;
     {
         $headers = new stdClass;
         $headers->from = $from;
-        $headers->others = array(
+        $headers->others = [
             'authentication-results' => $authres_header
-        );
+        ];
         return $headers;
     }
 }
