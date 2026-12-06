@@ -207,11 +207,13 @@ class authres_status extends rcube_plugin
 
         return $p;
     }
-	
-	public function message_summary($p){
-	return array('content' => preg_replace('/(<span>.*)(<span class="adr">)/', '$1' . $this->img_status . ' $2 ', $p['content']));
-	}
-	
+
+    public function message_summary($p)
+    {
+        // the tooltip can contain $1 or \1
+        return array('content' => preg_replace('/(<span>.*)(<span class="adr">)/', '$1' . addcslashes((string)$this->img_status, '\\$') . ' $2 ', $p['content']));
+    }
+
     /* See https://www.rfc-editor.org/rfc/rfc8601
     */
     public function rfc5451_extract_authresheader($headers)
