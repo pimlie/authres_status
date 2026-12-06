@@ -42,7 +42,7 @@ class authres_status extends rcube_plugin
         "pass"      => self::STATUS_PASS,
         "fail"      => self::STATUS_FAIL,
         "policy"    => self::STATUS_FAIL,
-        "neutral"   => self::STATUS_WARN,
+        "neutral"   => self::STATUS_NOSIG,
         "temperror" => self::STATUS_WARN,
         "permerror" => self::STATUS_FAIL,
         "hardfail"  => self::STATUS_FAIL,
@@ -292,7 +292,7 @@ class authres_status extends rcube_plugin
             }
 
             // with trusted_mtas the header should start with a trusted authserv-id, optionally followed by a version
-            $trusted = preg_match('/^\s*("?)([^\s"]+)\1(\s+\d+)?\s*$/', $resinfos[0], $m) && in_array(strtolower($m[2]), array_map('strtolower', $this->trusted_mtas), true);
+            $trusted = preg_match('/^[ \t\r\n]*("?)([^\x00-\x20"\x7f]+)\1([ \t\r\n]+\d+)?[ \t\r\n]*$/', $resinfos[0], $m) && in_array(strtolower($m[2]), array_map('strtolower', $this->trusted_mtas), true);
             if (!count($this->trusted_mtas) || $trusted) {
                 foreach ($resinfos as $n => $resinfo) {
                     if (preg_match('/^\s*((' . implode("|", self::$RFC5451_authentication_methods) . ')\s*(?:\/\s*1\s*)?=\s*(' . implode("|", array_keys(self::$RFC5451_authentication_results)) . ')(?![\w-])\s*)/i', $resinfo, $m, PREG_OFFSET_CAPTURE)) {
@@ -327,8 +327,18 @@ class authres_status extends rcube_plugin
         $title = $thirdTitle = '';
 
         // Extract emailaddress from From: header
-        $from = rcube_mime::decode_address_list((string) $headers->from, 1, false);
-        $authorEmail = strtolower($from[1]['mailto'] ?? '');
+        $from = rcube_mime::decode_address_list((string) $headers->from, null, false);
+        $authorEmails = array_unique(array_map(fn($address) => strtolower($address['mailto'] ?? ''), $from));
+        $authorDomains = array_unique(array_map(fn($email) => explode('@', $email, 2)[1] ?? '', $authorEmails));
+
+        // From can have more than one address, only check the domain when they all have the same domain
+        if (count($authorEmails) == 1) {
+            $authorEmail = reset($authorEmails);
+        } elseif (count($authorDomains) == 1) {
+            $authorEmail = '@' . reset($authorDomains);
+        } else {
+            $authorEmail = '';
+        }
 
         $hasAuthenticationResultHeaders = (bool) isset($headers->others['authentication-results']);
         if ($hasAuthenticationResultHeaders) {
@@ -337,6 +347,12 @@ class authres_status extends rcube_plugin
 
             foreach ($results as $result) {
                 $resultStatus = self::$RFC5451_authentication_results[$result['result']] ?? self::STATUS_FAIL;
+                [$pvalue, $isAuthorValid] = self::check_author($result, $authorEmail);
+
+                // a result which didn't pass for another domain says nothing about the author (RFC 8601 section 2.7.1)
+                if ($resultStatus !== self::STATUS_PASS && $pvalue && !$isAuthorValid) {
+                    continue;
+                }
 
                 if ($result['method'] === 'dmarc' && !$dmarcFailed) {
                     $dmarcFailed = $result['result'] === 'fail';
@@ -345,8 +361,6 @@ class authres_status extends rcube_plugin
                 /* Verify if its an author's domain signature or a third party
                 */
                 if ($resultStatus === self::STATUS_PASS) {
-                    [$pvalue, $isAuthorValid] = self::check_author($result, $authorEmail);
-
                     if (!$isAuthorValid) {
                         $resultStatus = self::STATUS_THIRD;
                         $thirdTitle .= $thirdTitle ? '; ' : '';
@@ -439,20 +453,18 @@ class authres_status extends rcube_plugin
             // from is used with dmarc results
             $pvalue = $header['from'] ?? '';
         } elseif ($result['method'] === 'spf') {
-            $pvalue = $smtp['mailfrom'] ?? '';
+            // helo is checked when there is no mailfrom, eg for bounces (RFC 7208 section 2.3)
+            $pvalue = $smtp['mailfrom'] ?? $smtp['helo'] ?? '';
         } elseif ($result['method'] === 'auth') {
-            $pvalue = $smtp['auth'] ?? '';
-
-            if ($pvalue !== $authorEmail) {
-                // auth can be a login name, mailfrom is used with smtp.auth results (RFC-4954)
-                $pvalue = $smtp['mailfrom'] ?? $pvalue;
-            }
+            // mailfrom is only the AUTH parameter of MAIL FROM, it never replaces who logged in (RFC 4954)
+            $pvalue = $smtp['auth'] ?? $smtp['mailfrom'] ?? '';
 
             return [$pvalue, $authorDomain && $pvalue === $authorEmail];
         }
 
-        // i and mailfrom can be an address
-        $pvalue = preg_replace('/^.*@/', '', $pvalue);
+        // i and mailfrom can be an address, domains are compared in their ascii form (RFC 8616)
+        $pvalue = rcube_utils::idn_to_ascii(preg_replace('/^.*@/', '', $pvalue));
+        $authorDomain = rcube_utils::idn_to_ascii($authorDomain);
 
         // the author can also use a subdomain of the signing domain
         return [$pvalue, $pvalue && ($pvalue === $authorDomain || str_ends_with($authorDomain, '.' . $pvalue))];

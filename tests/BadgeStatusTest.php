@@ -35,7 +35,7 @@ class BadgeStatusTest extends TestCase
             'gmail, arc and spf of another domain' => [$ceo, 'mx.google.com; arc=pass (i=1); spf=pass (google.com: domain of x@evil.example designates 203.0.113.5 as permitted sender) smtp.mailfrom=x@evil.example', 'thirdparty'],
             'gmail, dmarc fail' => [$ceo, 'mx.google.com; dkim=pass header.i=@evil.example header.s=s1 header.b=AbCdEfGh; spf=pass (google.com: domain of x@evil.example designates 203.0.113.5 as permitted sender) smtp.mailfrom=x@evil.example; dmarc=fail (p=NONE sp=NONE dis=NONE) header.from=victim.example', 'invalidsignature'],
             'gmail, dkim temperror but spf of the author' => [$alice, 'mx.google.com; dkim=temperror (no key for signature) header.i=@example.org header.s=s1 header.b=AbCdEfGh; spf=pass (google.com: domain of alice@example.org designates 203.0.113.5 as permitted sender) smtp.mailfrom=alice@example.org', 'partialpass'],
-            'gmail, mailing list broke the signature' => [$alice, 'mx.google.com; dkim=neutral (body hash did not verify) header.i=@example.org header.s=s1 header.b=AbCdEfGh; arc=pass (i=1 spf=pass spfdomain=example.org dkim=pass dkdomain=example.org dmarc=pass fromdomain=example.org); spf=pass (google.com: domain of list-bounces@lists.example designates 203.0.113.5 as permitted sender) smtp.mailfrom=list-bounces@lists.example', 'temporaryinvalid'],
+            'gmail, mailing list broke the signature' => [$alice, 'mx.google.com; dkim=neutral (body hash did not verify) header.i=@example.org header.s=s1 header.b=AbCdEfGh; arc=pass (i=1 spf=pass spfdomain=example.org dkim=pass dkdomain=example.org dmarc=pass fromdomain=example.org); spf=pass (google.com: domain of list-bounces@lists.example designates 203.0.113.5 as permitted sender) smtp.mailfrom=list-bounces@lists.example', 'thirdparty'],
 
             // microsoft 365
             'm365' => ['Bob <bob@contoso.com>', 'spf=pass (sender IP is 40.107.22.50) smtp.mailfrom=contoso.com; dkim=pass (signature was verified) header.d=contoso.com;dmarc=pass action=none header.from=contoso.com;compauth=pass reason=100', 'signaturepass'],
@@ -122,6 +122,31 @@ class BadgeStatusTest extends TestCase
             'spf of another domain before dkim of the author' => [$alice, 'mx.example.org; spf=pass smtp.mailfrom=bounce.esp.example; dkim=pass header.d=example.org', 'signaturepass'],
             'spf of another domain after dkim of the author' => [$alice, 'mx.example.org; dkim=pass header.d=example.org; spf=pass smtp.mailfrom=bounce.esp.example', 'signaturepass'],
             'dmarc fail next to dkim and spf of the author' => [$alice, 'mx.example.org; dkim=pass header.d=example.org; spf=pass smtp.mailfrom=example.org; dmarc=fail header.from=example.org', 'invalidsignature'],
+
+            // from with more than one address
+            'two authors of another domain' => ['IT <x@evil.example>, CEO <ceo@victim.example>', 'mx.example.org; dkim=pass header.d=evil.example', 'thirdparty'],
+            'two authors of the same domain' => ['Alice <alice@example.org>, Bob <bob@example.org>', 'mx.example.org; dkim=pass header.d=example.org', 'signaturepass'],
+            'two authors and smtp auth' => ['Alice <alice@example.org>, Bob <bob@example.org>', 'mx.example.org; auth=pass smtp.auth=alice@example.org', 'thirdparty'],
+
+            // neutral is the same as none (RFC 7208 section 8.2)
+            'gmail, spf neutral' => [$alice, 'mx.google.com; dkim=pass header.i=@example.org; spf=neutral smtp.mailfrom=alice@example.org; dmarc=pass header.from=example.org', 'signaturepass'],
+            'only spf neutral' => [$alice, 'mx.example.org; spf=neutral smtp.mailfrom=alice@example.org', 'nosignature'],
+
+            // a result which didn't pass only counts for the author's domain
+            'dkim fail of another domain next to the author' => [$alice, 'mx.example.org; dkim=pass header.i=@example.org; dkim=fail header.i=@esp.example; dmarc=pass header.from=example.org', 'signaturepass'],
+            'only dkim fail of another domain' => [$alice, 'mx.example.org; dkim=fail header.d=esp.example', 'nosignature'],
+            'dkim fail without domain' => [$alice, 'mx.example.org; dkim=fail', 'invalidsignature'],
+
+            // smtp auth only trusts who logged in
+            'auth of another user with mailfrom of the author' => [$alice, 'mail.example.net; auth=pass smtp.auth=mallory@example.org smtp.mailfrom=alice@example.org', 'thirdparty'],
+
+            // spf of the helo for bounces (RFC 7208 section 2.3)
+            'spf of the helo' => ['Mailer <mailer-daemon@mail.example.org>', 'mx.example.org; spf=pass smtp.helo=mail.example.org', 'signaturepass'],
+            'spf of the helo of another domain' => [$alice, 'mx.example.org; spf=pass smtp.helo=mail.evil.example', 'thirdparty'],
+
+            // internationalized domains are compared in their ascii form (RFC 8616)
+            'idn author and ascii signing domain' => ['a@bücher.example', 'mx.example.org; dkim=pass header.d=xn--bcher-kva.example', 'signaturepass'],
+            'idn signing domain and ascii author' => ['a@xn--bcher-kva.example', 'mx.example.org; dkim=pass header.d=bücher.example', 'signaturepass'],
         ];
     }
 

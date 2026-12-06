@@ -112,6 +112,22 @@ class TrustedMtasTest extends TestCase
         $this->assertSame(['dkim=pass'], $this->methods($results));
     }
 
+    public function test_trusted_authserv_id_with_a_control_character_is_ignored()
+    {
+        $plugin = $this->plugin(['mx.example.com']);
+
+        $this->assertEmpty($plugin->rfc5451_extract_authresheader("mx.example.com\x0b; dkim=pass header.d=example.org"));
+        $this->assertEmpty($plugin->rfc5451_extract_authresheader("\x0cmx.example.com; dkim=pass header.d=example.org"));
+    }
+
+    public function test_folded_trusted_authserv_id_is_accepted()
+    {
+        $plugin = $this->plugin(['mx.example.com']);
+        $results = $plugin->rfc5451_extract_authresheader("mx.example.com\r\n\t1; dkim=pass header.d=example.org");
+
+        $this->assertSame(['dkim=pass'], $this->methods($results));
+    }
+
     public function test_only_headers_from_trusted_authserv_id_are_used()
     {
         $plugin = $this->plugin(['mx.example.com']);

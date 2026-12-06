@@ -71,7 +71,7 @@ EOT;
 
     public function test_smtp_auth_valid_signature()
     {
-        $headers = $this->create_header_object('auth=pass smtp.auth=sendonly smtp.mailfrom=test@email.com');
+        $headers = $this->create_header_object('auth=pass smtp.auth=test@email.com smtp.mailfrom=test@email.com');
 
         $plugin = new authres_status();
         $result = $plugin->get_authentication_status($headers);
@@ -91,7 +91,7 @@ EOT;
         $result = $plugin->get_authentication_status($headers);
 
         $expected = <<<EOT
-<img src="plugins/authres_status/images/status_third.png" alt="thirdparty" title="Signed by third party, signature is present but for different domain than from address. verified for mail@example.com by auth=pass" class="authres-status-img"> 
+<img src="plugins/authres_status/images/status_third.png" alt="thirdparty" title="Signed by third party, signature is present but for different domain than from address. verified for sendonly by auth=pass" class="authres-status-img"> 
 EOT;
 
         $this->assertEquals($expected, $result);
