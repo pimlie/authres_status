@@ -12,12 +12,19 @@ class InitTest extends TestCase
         $plugin = $this->init('mail', ['enable_authres_status_column' => true]);
 
         $this->assertEquals(['storage_init', 'messages_list', 'message_headers_output', 'template_object_messagesummary'], $plugin->hooks);
-        $this->assertEquals(['authres_status.js'], $plugin->includes);
+        $this->assertEquals(['skins/elastic/authres_status.css', 'authres_status.js'], $plugin->includes);
     }
 
     public function test_mail_task_without_column()
     {
         $plugin = $this->init('mail', []);
+
+        $this->assertEquals(['skins/elastic/authres_status.css'], $plugin->includes);
+    }
+
+    public function test_other_task()
+    {
+        $plugin = $this->init('addressbook', []);
 
         $this->assertEquals([], $plugin->includes);
     }
@@ -44,7 +51,7 @@ class InitTest extends TestCase
         $this->assertEquals(['preferences_list', 'preferences_sections_list', 'preferences_save'], $plugin->hooks);
     }
 
-    public function test_settings_task_with_a_skin_without_css()
+    public function test_skin_without_css()
     {
         $plugin = new class extends authres_status {
             public function local_skin_path($extra_dir = null, $skin_name = null)

@@ -1,3 +1,9 @@
 .listing.iconized tr.authres_status>td.section:before {
   content: "\f3ed"
 }
+
+/* elastic aligns images in the middle of the lowercase letters, which looks too low next to a name */
+.authres-status-img {
+  position: relative;
+  top: -1px
+}

@@ -66,6 +66,12 @@ class authres_status extends rcube_plugin
         $rcmail = rcmail::get_instance();
         $this->load_config();
 
+        // a skin can also have no css
+        $css = $this->local_skin_path() . '/authres_status.css';
+        if (in_array($rcmail->task, ['mail', 'settings']) && (is_file($this->home . '/' . $css) || is_file(RCUBE_INSTALL_PATH . $css))) {
+            $this->include_stylesheet($css);
+        }
+
         if ($rcmail->task == 'mail') {
             $this->add_hook('storage_init', [$this, 'storage_init']);
             $this->add_hook('messages_list', [$this, 'messages_list']);
@@ -86,12 +92,6 @@ class authres_status extends rcube_plugin
                 'statuses'      => !in_array('show_statuses', $dont_override),
                 'trusted_mtas'    => !in_array('trusted_mtas', $dont_override),
             ];
-
-            // only has the icon of our settings section, a skin can also have none
-            $css = $this->local_skin_path() . '/authres_status.css';
-            if (is_file($this->home . '/' . $css) || is_file(RCUBE_INSTALL_PATH . $css)) {
-                $this->include_stylesheet($css);
-            }
 
             if (in_array(true, $this->override)) {
                 $this->add_hook('preferences_list', [$this, 'preferences_list']);
