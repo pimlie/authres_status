@@ -18,6 +18,30 @@ class PreferencesTest extends TestCase
         $this->assertSame([1, 2, 4, 8, 16, 32, 64], $this->checked_statuses(array()));
     }
 
+    public function test_some_statuses_checked()
+    {
+        $prefs = $this->save(array('_show_statuses' => ['4', '64']));
+
+        $this->assertSame(68, $prefs['show_statuses']);
+        $this->assertSame([4, 64], $this->checked_statuses($prefs));
+    }
+
+    public function test_status_not_a_number()
+    {
+        $prefs = $this->save(array('_show_statuses' => ['4', 'x']));
+
+        $this->assertSame(4, $prefs['show_statuses']);
+    }
+
+    public function test_no_status_checked()
+    {
+        // browsers don't send unchecked boxes
+        $prefs = $this->save(array());
+
+        $this->assertSame(0, $prefs['show_statuses']);
+        $this->assertSame([], $this->checked_statuses($prefs));
+    }
+
     protected function setUp(): void
     {
         // rcmail with only a config, which returns the given prefs
@@ -43,6 +67,7 @@ class PreferencesTest extends TestCase
         };
 
         class_alias(get_class($rcmail), 'rcmail');
+        class_alias(get_class($rcmail), 'rcube'); // used by rcube_utils
         define('RCUBE_CHARSET', 'UTF-8');
     }
 
@@ -54,6 +79,14 @@ class PreferencesTest extends TestCase
         }, $plugin, authres_status::class)();
 
         return $plugin;
+    }
+
+    protected function save($post)
+    {
+        $_POST = $post;
+        $args = $this->plugin()->preferences_save(array('section' => 'authres_status', 'prefs' => array()));
+
+        return $args['prefs'];
     }
 
     protected function blocks($prefs)

@@ -162,9 +162,8 @@ class authres_status extends rcube_plugin
                 $args['prefs']['trusted_mtas'] = array();
             }
 
-            if (is_array($_POST["_show_statuses"])) {
-                $args['prefs']['show_statuses'] = (int)array_sum($_POST["_show_statuses"]);
-            }
+            // browsers don't send unchecked boxes
+            $args['prefs']['show_statuses'] = array_sum(array_map('intval', (array)rcube_utils::get_input_value('_show_statuses', rcube_utils::INPUT_POST)));
         }
 
         return $args;
