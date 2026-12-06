@@ -47,7 +47,8 @@ class authres_status extends rcube_plugin
         "temperror" => self::STATUS_WARN,
         "permerror" => self::STATUS_FAIL,
         "hardfail"  => self::STATUS_FAIL,
-        "softfail"  => self::STATUS_WARN
+        "softfail"  => self::STATUS_WARN,
+        "timeout"   => self::STATUS_WARN, // not in the RFC, but used by Outlook, eg 'dkim=timeout (key query timeout)'
     ];
 
     private static $RFC5451_ptypes = ["smtp", "header", "body", "policy"];
@@ -414,14 +415,14 @@ class authres_status extends rcube_plugin
 
         if ($status == self::STATUS_NOSIG) {
             $image = 'status_nosig.png';
-            $alt = 'nosignature';
+            $label = 'nosignature';
         } elseif ($status == self::STATUS_NORES) {
             $image = 'status_nores.png';
-            $alt = 'noauthresults';
+            $label = 'noauthresults';
         } elseif (($status == self::STATUS_PASS) || ($status == self::STATUS_PASS + self::STATUS_THIRD)) {
             $status = self::STATUS_PASS;
             $image = 'status_pass.png';
-            $alt = 'signaturepass';
+            $label = 'signaturepass';
         } else {
             // at least one auth method was passed, show partial pass
             // unless DMARC failed, then we should fail all auth
@@ -429,30 +430,31 @@ class authres_status extends rcube_plugin
             if (($status & self::STATUS_PASS) && !$dmarcFailed) {
                 $status = self::STATUS_PARS;
                 $image = 'status_partial_pass.png';
-                $alt = 'partialpass';
+                $label = 'partialpass';
             } elseif ($status >= self::STATUS_FAIL) {
                 $status = self::STATUS_FAIL;
                 $image = 'status_fail.png';
-                $alt = 'invalidsignature';
+                $label = 'invalidsignature';
             } elseif ($status >= self::STATUS_WARN) {
                 $status = self::STATUS_WARN;
                 $image = 'status_warn.png';
-                $alt = 'temporaryinvalid';
+                $label = 'temporaryinvalid';
             } elseif ($status >= self::STATUS_THIRD) {
                 $title = $thirdTitle;
                 $image = 'status_third.png';
-                $alt = 'thirdparty';
+                $label = 'thirdparty';
             }
         }
 
         if ($show_statuses & $status) {
             // not every translation ends with a space
-            $title = trim(trim($this->gettext($alt)) . ' ' . $title);
+            $title = trim(trim($this->gettext($label)) . ' ' . $title);
             return html::img([
                 'src' => $this->image_url($image),
-                'alt' => $alt,
+                // screen readers read the alt text, not always the title
+                'alt' => $title,
                 'title' => $title,
-                'class' => 'authres-status-img',
+                'class' => 'authres-status-img authres-status-' . $label,
             ]) . ' ';
         }
 
@@ -474,8 +476,8 @@ class authres_status extends rcube_plugin
             // from is used with dmarc results (RFC 7489 section 11.2)
             $pvalue = $header['from'] ?? '';
         } elseif ($result['method'] === 'spf') {
-            // helo is checked when there is no mailfrom, eg for bounces (RFC 7208 section 2.3)
-            $pvalue = $smtp['mailfrom'] ?? $smtp['helo'] ?? '';
+            // helo is checked when mailfrom is missing or empty, eg for bounces (RFC 7208 section 2.3 and 2.4)
+            $pvalue = trim($smtp['mailfrom'] ?? '', '<>') ?: ($smtp['helo'] ?? '');
         } elseif ($result['method'] === 'auth') {
             // mailfrom is only the AUTH parameter of MAIL FROM, it never replaces who logged in (RFC 4954)
             $pvalue = $smtp['auth'] ?? $smtp['mailfrom'] ?? '';

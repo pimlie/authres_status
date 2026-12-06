@@ -18,7 +18,7 @@ class BadgeStatusTest extends TestCase
         $plugin = new authres_status();
         $result = $plugin->get_authentication_status($headers);
 
-        $this->assertStringContainsString('alt="' . $expected . '"', $result);
+        $this->assertStringContainsString('authres-status-img authres-status-' . $expected . '"', $result);
     }
 
     public static function provide_messages()
@@ -103,6 +103,10 @@ class BadgeStatusTest extends TestCase
 
             // spf
             'spf of the author' => [$alice, 'mail.example.net; spf=pass smtp.mailfrom=alice@example.org', 'signaturepass'],
+            'spf of a bounce, empty mailfrom' => ['MAILER-DAEMON@mail.example.org', 'mail.example.net; spf=pass smtp.mailfrom="" smtp.helo=mail.example.org', 'signaturepass'],
+            'spf of a bounce, null mailfrom' => ['MAILER-DAEMON@mail.example.org', 'mail.example.net; spf=pass smtp.mailfrom=<> smtp.helo=mail.example.org', 'signaturepass'],
+            'outlook, dkim timeout' => [$alice, 'spf=pass (sender IP is 198.51.100.7) smtp.mailfrom=example.org; dkim=timeout (key query timeout) header.d=example.org', 'partialpass'],
+            'only dkim timeout' => [$alice, 'mail.example.net; dkim=timeout header.d=example.org', 'temporaryinvalid'],
             'spf of the author, mailfrom without user' => [$alice, 'mail.example.net; spf=pass smtp.mailfrom=example.org', 'signaturepass'],
             'spf of another domain' => [$ceo, 'mail.example.net; spf=pass smtp.mailfrom=evil.example', 'thirdparty'],
             'spf fail' => [$alice, 'mail.example.net; spf=fail smtp.mailfrom=alice@example.org', 'invalidsignature'],
@@ -166,7 +170,7 @@ class BadgeStatusTest extends TestCase
         $result = $plugin->get_authentication_status($headers);
 
         $expected = <<<EOT
-<img src="plugins/authres_status/images/status_third.png" alt="thirdparty" title="Signed by third party, signature is present but for different domain than from address. verified for evil.example by dkim=pass; for mail.evil.example by spf=pass" class="authres-status-img"> 
+<img src="plugins/authres_status/images/status_third.png" alt="Signed by third party, signature is present but for different domain than from address. verified for evil.example by dkim=pass; for mail.evil.example by spf=pass" title="Signed by third party, signature is present but for different domain than from address. verified for evil.example by dkim=pass; for mail.evil.example by spf=pass" class="authres-status-img authres-status-thirdparty"> 
 EOT;
 
         $this->assertEquals($expected, $result);
@@ -183,7 +187,7 @@ EOT;
         $result = $plugin->get_authentication_status($headers);
 
         $expected = <<<EOT
-<img src="plugins/authres_status/images/status_third.png" alt="thirdparty" title="Signed by third party, signature is present but for different domain than from address. verified for evil.example by dkim=pass; by arc=pass; by sender-id=pass" class="authres-status-img"> 
+<img src="plugins/authres_status/images/status_third.png" alt="Signed by third party, signature is present but for different domain than from address. verified for evil.example by dkim=pass; by arc=pass; by sender-id=pass" title="Signed by third party, signature is present but for different domain than from address. verified for evil.example by dkim=pass; by arc=pass; by sender-id=pass" class="authres-status-img authres-status-thirdparty"> 
 EOT;
 
         $this->assertEquals($expected, $result);
