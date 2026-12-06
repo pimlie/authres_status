@@ -359,12 +359,19 @@ class authres_status extends rcube_plugin
             $results = $this->rfc5451_extract_authresheader($headers->others['authentication-results']);
             $status = 0;
 
+            // a failed signature is the same as no signature (RFC 8601 section 2.7.1), so it doesn't matter when another signature of the author passed, eg an ed25519 next to an rsa signature
+            $isAuthorSigned = (bool) array_filter($results, fn($result) => in_array($result['method'], ['dkim', 'domainkeys']) && $result['result'] === 'pass' && self::check_author($result, $authorEmail)[1]);
+
             foreach ($results as $result) {
                 $resultStatus = self::$RFC5451_authentication_results[$result['result']] ?? self::STATUS_FAIL;
                 [$pvalue, $isAuthorValid] = self::check_author($result, $authorEmail);
 
                 // a result which didn't pass for another domain says nothing about the author (RFC 8601 section 2.7.1)
                 if ($resultStatus !== self::STATUS_PASS && $pvalue && !$isAuthorValid) {
+                    continue;
+                }
+
+                if ($resultStatus !== self::STATUS_PASS && $isAuthorSigned && in_array($result['method'], ['dkim', 'domainkeys'])) {
                     continue;
                 }
 
