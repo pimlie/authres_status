@@ -1,5 +1,7 @@
 <?php
 
+$config = [];
+
 // RoundCube plugin authres_status default settings
 //
 // If you wish to protect certain variables to be overriden by the user, add them to 
@@ -27,7 +29,7 @@
 //$config['show_statuses'] = authres_status::STATUS_ALL;
 
 // To only show authentication results from mta's you trust, add their authserv-id's here
-//$config['trusted_mtas'] = array('your.mta.hostname');
+//$config['trusted_mtas'] = ['your.mta.hostname'];
 
 // Authentication-Results headers larger than this (in bytes) are ignored, default 65536
 //$config['authres_status_max_header_size'] = 65536;

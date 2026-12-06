@@ -14,7 +14,7 @@ class Rfc8601Test extends TestCase
     {
         $plugin = new authres_status();
 
-        $results = array();
+        $results = [];
         foreach ($plugin->rfc5451_extract_authresheader($header) as $result) {
             $line = $result['method'] . '=' . $result['result'];
             foreach ($result['props'] as $ptype => $props) {

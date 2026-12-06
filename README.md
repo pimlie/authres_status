@@ -10,7 +10,7 @@ Icons by [brankic1979](http://brankic1979.com/icons);
 If not using composer, copy all files to your plugins/ folder and add 'authres_status' to your $config['plugins'] array in config/main.inc.php or config/config.inc.php.
 
 ## Configuration
-If you want to show the status icon next to the sender in your message list, enable this in your settings. You can also choose which statuses you would like to see/ignore.
+If you want to show the status icon next to the sender in your message list, enable this in your settings. With the Elastic skin there is no separate status column, the icon is shown before the sender. You can also choose which statuses you would like to see/ignore.
 
 ### Trusted mta's (since v0.3)
 An email can be passed through many mta's before it finally ends up in your mailbox. Each mta can add additional headers to the email, thus also Authentication-Result headers. This makes it possible for a malicious mta to add a Authentication-Result header that has a passing result, eventhough the signature is invalid (or not existing). Section [2.2](https://www.rfc-editor.org/rfc/rfc8601#section-2.2) of RFC8601 states that every Authentication-Result headers should start with an authserv-id. Often the authserv-id is equal to the fqdn of the mta.
@@ -31,4 +31,4 @@ Without trusted mta's every Authentication-Results header is used, also headers 
 Similar to the roundcube project itself this plugin uses Transifex for translations. Please make any translation changes here: https://app.transifex.com/roundcube/roundcube-webmail/plugin-authres_status/
 
 ## Tested
-Tested on Roundcube 1.0.0+, let me know if it works on previous version as well
+Requires Roundcube 1.6 or higher and PHP 8.0 or higher, tested on 1.6 and 1.7

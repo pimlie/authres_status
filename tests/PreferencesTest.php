@@ -5,22 +5,17 @@ use Closure;
 use authres_status;
 use PHPUnit\Framework\TestCase;
 
-/**
- * rcmail is replaced, keep that away from the other tests
- *
- * @runTestsInSeparateProcesses
- */
 class PreferencesTest extends TestCase
 {
 
     public function test_all_statuses_checked_by_default()
     {
-        $this->assertSame([1, 2, 4, 8, 16, 32, 64], $this->checked_statuses(array()));
+        $this->assertSame([1, 2, 4, 8, 16, 32, 64], $this->checked_statuses([]));
     }
 
     public function test_some_statuses_checked()
     {
-        $prefs = $this->save(array('_show_statuses' => ['4', '64']));
+        $prefs = $this->save(['_show_statuses' => ['4', '64']]);
 
         $this->assertSame(68, $prefs['show_statuses']);
         $this->assertSame([4, 64], $this->checked_statuses($prefs));
@@ -28,7 +23,7 @@ class PreferencesTest extends TestCase
 
     public function test_status_not_a_number()
     {
-        $prefs = $this->save(array('_show_statuses' => ['4', 'x']));
+        $prefs = $this->save(['_show_statuses' => ['4', 'x']]);
 
         $this->assertSame(4, $prefs['show_statuses']);
     }
@@ -36,7 +31,7 @@ class PreferencesTest extends TestCase
     public function test_no_status_checked()
     {
         // browsers don't send unchecked boxes
-        $prefs = $this->save(array());
+        $prefs = $this->save([]);
 
         $this->assertSame(0, $prefs['show_statuses']);
         $this->assertSame([], $this->checked_statuses($prefs));
@@ -44,22 +39,22 @@ class PreferencesTest extends TestCase
 
     public function test_enable_column()
     {
-        $this->assertTrue($this->save(array('_enable_authres_status_column' => '1'))['enable_authres_status_column']);
-        $this->assertFalse($this->save(array())['enable_authres_status_column']);
+        $this->assertTrue($this->save(['_enable_authres_status_column' => '1'])['enable_authres_status_column']);
+        $this->assertFalse($this->save([])['enable_authres_status_column']);
     }
 
     public function test_trusted_mtas()
     {
-        $prefs = $this->save(array('_trusted_mtas' => ' mx.example.org, ,mx2.example.org,'));
+        $prefs = $this->save(['_trusted_mtas' => ' mx.example.org, ,mx2.example.org,']);
         $this->assertSame(['mx.example.org', 'mx2.example.org'], array_values($prefs['trusted_mtas']));
 
-        $prefs = $this->save(array());
+        $prefs = $this->save([]);
         $this->assertSame([], $prefs['trusted_mtas']);
     }
 
     public function test_trusted_mtas_not_a_string()
     {
-        $prefs = $this->save(array('_trusted_mtas' => ['mx.example.org']));
+        $prefs = $this->save(['_trusted_mtas' => ['mx.example.org']]);
 
         $this->assertSame([], $prefs['trusted_mtas']);
     }
@@ -68,14 +63,15 @@ class PreferencesTest extends TestCase
     {
         $header = 'mx.example.org; dkim=pass header.d=example.org';
 
-        \rcmail::$prefs = array('trusted_mtas' => 'mx.example.org');
+        \rcmail::get_instance()->task = 'mail';
+        \rcmail::$prefs = ['trusted_mtas' => 'mx.example.org'];
         $plugin = new authres_status();
         $plugin->init();
         $this->assertNotEmpty($plugin->rfc5451_extract_authresheader($header));
         $this->assertEmpty($plugin->rfc5451_extract_authresheader('evil.example; dkim=pass header.d=example.org'));
 
         // an empty string is no trusted mta
-        \rcmail::$prefs = array('trusted_mtas' => '');
+        \rcmail::$prefs = ['trusted_mtas' => ''];
         $plugin = new authres_status();
         $plugin->init();
         $this->assertNotEmpty($plugin->rfc5451_extract_authresheader($header));
@@ -83,47 +79,30 @@ class PreferencesTest extends TestCase
 
     protected function setUp(): void
     {
-        // rcmail with only a config, which returns the given prefs
-        $rcmail = new class {
-            public static $prefs;
-            public $config;
-            public $output;
-
-            public function __construct()
-            {
-                $this->config = $this;
-            }
-
-            public static function get_instance()
-            {
-                return new self();
-            }
-
-            public function get($name, $def = null)
-            {
-                return self::$prefs[$name] ?? $def;
-            }
-        };
-
-        class_alias(get_class($rcmail), 'rcmail');
-        class_alias(get_class($rcmail), 'rcube'); // used by rcube_utils
-        define('RCUBE_CHARSET', 'UTF-8');
+        \rcmail::$prefs = [];
     }
 
     protected function plugin()
     {
         $plugin = new authres_status();
         Closure::bind(function () {
-            $this->override = array('column' => true, 'statuses' => true, 'trusted_mtas' => true);
+            $this->override = ['column' => true, 'statuses' => true, 'trusted_mtas' => true];
         }, $plugin, authres_status::class)();
 
         return $plugin;
     }
 
+    public function test_labels_are_escaped_and_linked_to_their_field()
+    {
+        $options = $this->blocks([])['authrestrusted']['options'];
+
+        $this->assertSame('<label for="trusted_mtas">Comma separated authserv-id list of mta&#039;s you trust. Only results from these mta&#039;s will be shown</label>', $options['trusted_mtas']['title']);
+    }
+
     protected function save($post)
     {
         $_POST = $post;
-        $args = $this->plugin()->preferences_save(array('section' => 'authres_status', 'prefs' => array()));
+        $args = $this->plugin()->preferences_save(['section' => 'authres_status', 'prefs' => []]);
 
         return $args['prefs'];
     }
@@ -131,14 +110,14 @@ class PreferencesTest extends TestCase
     protected function blocks($prefs)
     {
         \rcmail::$prefs = $prefs;
-        $args = $this->plugin()->preferences_list(array('section' => 'authres_status', 'blocks' => array()));
+        $args = $this->plugin()->preferences_list(['section' => 'authres_status', 'blocks' => []]);
 
         return $args['blocks'];
     }
 
     protected function checked_statuses($prefs)
     {
-        $checked = array();
+        $checked = [];
         foreach ($this->blocks($prefs)['authresstatus']['options'] as $option) {
             if (preg_match('/value="(\d+)" checked/', $option['content'], $m)) {
                 $checked[] = (int) $m[1];
