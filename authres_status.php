@@ -122,10 +122,7 @@ class authres_status extends rcube_plugin
 
             if ($this->override['statuses']) {
                 $statuses = array(1, 2, 4, 8, 16, 32, 64);
-                $show_statuses = $rcmail->config->get('show_statuses');
-                if ($show_statuses === null) {
-                    $show_statuses = array_sum($statuses) - self::STATUS_NOSIG;
-                }
+                $show_statuses = $this->show_statuses();
 
                 foreach ($statuses as $status) {
                     $args['blocks']['authresstatus']['name'] = $this->gettext('title_include_status');
@@ -173,6 +170,11 @@ class authres_status extends rcube_plugin
         return $args;
     }
 
+    private function show_statuses()
+    {
+        return (int)rcmail::get_instance()->config->get('show_statuses', self::STATUS_ALL);
+    }
+
     public function messages_list($p)
     {
         if (!empty($p['messages'])) {
@@ -180,7 +182,7 @@ class authres_status extends rcube_plugin
             if ($rcmail->config->get('enable_authres_status_column')) {
                 $authres_flags = array();
 
-                $show_statuses = (int)$rcmail->config->get('show_statuses');
+                $show_statuses = $this->show_statuses();
                 foreach ($p['messages'] as $message) {
                     $img_status = $this->get_authentication_status($message, $show_statuses);
                     $authres_flags[$message->uid] = $img_status;
@@ -200,7 +202,7 @@ class authres_status extends rcube_plugin
         if (!$this->message_headers_done) {
             $this->message_headers_done = true;
 
-            $show_statuses = (int)rcmail::get_instance()->config->get('show_statuses');
+            $show_statuses = $this->show_statuses();
             $this->img_status = $this->get_authentication_status($p['headers'], $show_statuses);
         }
 	}
