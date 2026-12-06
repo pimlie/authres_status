@@ -10,9 +10,7 @@ Icons by [brankic1979](http://brankic1979.com/icons);
 If not using composer, copy all files to your plugins/ folder and add 'authres_status' to your $config['plugins'] array in config/main.inc.php or config/config.inc.php.
 
 ## Configuration
-If you want to enable the results column in your message list, enable this in your settings. You can also choose which statuses you would like to see/ignore.
-
-As of version 0.2 you can also enable an internal DKIM verifier ([php-dkim](https://github.com/pimlie/php-dkim) by angrychimp) if your MTA did not add a Authentication-Results header. You could experience some slow down because we need to retrieve the whole message body of each message for which we run the verifier.
+If you want to show the status icon next to the sender in your message list, enable this in your settings. You can also choose which statuses you would like to see/ignore.
 
 ### Trusted mta's (since v0.3)
 An email can be passed through many mta's before it finally ends up in your mailbox. Each mta can add additional headers to the email, thus also Authentication-Result headers. This makes it possible for a malicious mta to add a Authentication-Result header that has a passing result, eventhough the signature is invalid (or not existing). Section [2.2](https://tools.ietf.org/html/rfc5451#section-2.2) of RFC5451 states that every Authentication-Result headers should start with an authserv-id which has a similar syntax as a fully-qualified domain name. Often the authserv-id is equal to the fqdn of the mta.
@@ -32,6 +30,3 @@ Similar to the roundcube project itself this plugin uses Transifex for translati
 
 ## Tested
 Tested on Roundcube 1.0.0+, let me know if it works on previous version as well
-
-## Known issues
-- After changing layouts (e.g. from list to widescreen) you need to refresh the page to correctly show the authentication status column

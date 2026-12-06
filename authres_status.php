@@ -59,7 +59,7 @@ class authres_status extends rcube_plugin
 
     public function init()
     {
-        $this->add_texts('localization', true);
+        $this->add_texts('localization');
 
         $rcmail = rcmail::get_instance();
         $this->load_config();
@@ -72,24 +72,20 @@ class authres_status extends rcube_plugin
         $dont_override = $rcmail->config->get('dont_override', array());
 
         $this->override = array(
-            'list_cols'     => !in_array('list_cols', $dont_override),
             'column'        => !in_array('enable_authres_status_column', $dont_override),
-            'fallback'      => !in_array('use_fallback_verifier', $dont_override),
             'statuses'      => !in_array('show_statuses', $dont_override),
             'trusted_mtas'    => !in_array('trusted_mtas', $dont_override),
         );
 
-        if ($this->override['list_cols']) {
-            $this->include_stylesheet($this->local_skin_path() . '/authres_status.css');
-            if ($rcmail->config->get('enable_authres_status_column')) {
-                $this->include_script('authres_status.js');
-            }
+        $this->include_stylesheet($this->local_skin_path() . '/authres_status.css');
+        if ($rcmail->config->get('enable_authres_status_column')) {
+            $this->include_script('authres_status.js');
+        }
 
-            if ($this->override['column'] || $this->override['fallback'] || $this->override['statuses']) {
-                $this->add_hook('preferences_list', array($this, 'preferences_list'));
-                $this->add_hook('preferences_sections_list', array($this, 'preferences_section'));
-                $this->add_hook('preferences_save', array($this, 'preferences_save'));
-            }
+        if ($this->override['column'] || $this->override['statuses']) {
+            $this->add_hook('preferences_list', array($this, 'preferences_list'));
+            $this->add_hook('preferences_sections_list', array($this, 'preferences_section'));
+            $this->add_hook('preferences_save', array($this, 'preferences_save'));
         }
 
         $this->trusted_mtas = $rcmail->config->get('trusted_mtas', array());
@@ -97,7 +93,7 @@ class authres_status extends rcube_plugin
 
     public function storage_init($p)
     {
-        $p['fetch_headers'] = trim(($p['fetch_headers'] ?? '') . ' ' . strtoupper('Authentication-Results') . ' ' . strtoupper('X-DKIM-Authentication-Results') . ' ' . strtoupper('X-Spam-Status') . ' ' . strtoupper('DKIM-Signature') . ' ' . strtoupper('DomainKey-Signature'));
+        $p['fetch_headers'] = trim(($p['fetch_headers'] ?? '') . ' ' . strtoupper('Authentication-Results') . ' ' . strtoupper('DKIM-Signature') . ' ' . strtoupper('DomainKey-Signature'));
         return $p;
     }
 
@@ -106,20 +102,12 @@ class authres_status extends rcube_plugin
         if ($args['section'] == 'authres_status') {
             $rcmail = rcmail::get_instance();
 
-            if ($this->override['column'] || $this->override['fallback']) {
+            if ($this->override['column']) {
                 $args['blocks']['authrescolumn']['name'] = $this->gettext('title_enable_column');
 
-                if ($this->override['column']) {
-                    $args['blocks']['authrescolumn']['options']['enable']['title'] = $this->gettext('label_enable_column');
-                    $input = new html_checkbox(array('name' => '_enable_authres_status_column', 'id' => 'enable_authres_status_column', 'value' => 1));
-                    $args['blocks']['authrescolumn']['options']['enable']['content'] = $input->show($rcmail->config->get('enable_authres_status_column'));
-                }
-
-                if ($this->override['fallback']) {
-                    $args['blocks']['authrescolumn']['options']['fallback']['title'] = $this->gettext('label_fallback_verifier');
-                    $input = new html_checkbox(array('name' => '_use_fallback_verifier', 'id' => 'use_fallback_verifier', 'value' => 1));
-                    $args['blocks']['authrescolumn']['options']['fallback']['content'] = $input->show($rcmail->config->get('use_fallback_verifier'));
-                }
+                $args['blocks']['authrescolumn']['options']['enable']['title'] = $this->gettext('label_enable_column');
+                $input = new html_checkbox(array('name' => '_enable_authres_status_column', 'id' => 'enable_authres_status_column', 'value' => 1));
+                $args['blocks']['authrescolumn']['options']['enable']['content'] = $input->show($rcmail->config->get('enable_authres_status_column'));
             }
 
             if ($this->override['trusted_mtas']) {
@@ -164,9 +152,6 @@ class authres_status extends rcube_plugin
     {
         if ($args['section'] == 'authres_status') {
             $args['prefs']['enable_authres_status_column'] = isset($_POST["_enable_authres_status_column"]) && $_POST["_enable_authres_status_column"] == 1;
-            $list_cols = rcmail::get_instance()->config->get('list_cols');
-
-            $args['prefs']['use_fallback_verifier'] = isset($_POST["_use_fallback_verifier"]) && $_POST["_use_fallback_verifier"] == 1;
 
             if (isset($_POST['_trusted_mtas'])) {
                 $trusted_mtas = array_map(function($value) {
@@ -177,20 +162,6 @@ class authres_status extends rcube_plugin
             } else {
                 $args['prefs']['trusted_mtas'] = array();
             }
-
-            if (!is_array($list_cols)) {
-                $list_cols = array();
-            }
-
-            if ($args['prefs']['enable_authres_status_column']) {
-                if (!in_array('authres_status', $list_cols)) {
-                    $list_cols[] = 'authres_status';
-                }
-            } else {
-                $list_cols = array_diff($list_cols, array('authres_status'));
-            }
-
-            $args['prefs']['list_cols'] = $list_cols;
 
             if (is_array($_POST["_show_statuses"])) {
                 $args['prefs']['show_statuses'] = (int)array_sum($_POST["_show_statuses"]);
@@ -205,25 +176,15 @@ class authres_status extends rcube_plugin
         if (!empty($p['messages'])) {
             $rcmail = rcmail::get_instance();
             if ($rcmail->config->get('enable_authres_status_column')) {
-                $layout = $rcmail->config->get('layout');
-                if ($layout == 'widescreen') {
-                    $authres_flags = array();
-                }
+                $authres_flags = array();
 
                 $show_statuses = (int)$rcmail->config->get('show_statuses');
-                foreach ($p['messages'] as $index => $message) {
-                    $img_status = $this->get_authentication_status($message, $show_statuses, $message->uid);
-
-                    if ($layout == 'widescreen') {
-                        $authres_flags[$message->uid] = $img_status;
-                    } else {
-                        $p['messages'][$index]->list_cols['authres_status'] = $img_status;
-                    }
+                foreach ($p['messages'] as $message) {
+                    $img_status = $this->get_authentication_status($message, $show_statuses);
+                    $authres_flags[$message->uid] = $img_status;
                 }
 
-                if ($layout == 'widescreen') {
-                    $rcmail->output->set_env('authres_flags', $authres_flags);
-                }
+                $rcmail->output->set_env('authres_flags', $authres_flags);
             }
         }
 
@@ -238,7 +199,7 @@ class authres_status extends rcube_plugin
             $this->message_headers_done = true;
 
             $show_statuses = (int)rcmail::get_instance()->config->get('show_statuses');
-            $this->img_status = $this->get_authentication_status($p['headers'], $show_statuses, (int)$_GET["_uid"]);
+            $this->img_status = $this->get_authentication_status($p['headers'], $show_statuses);
         }
 	}
     public function message_headers($p)
@@ -341,200 +302,122 @@ class authres_status extends rcube_plugin
         return $results;
     }
 
-    public function get_authentication_status($headers, $show_statuses = 0, $uid = 0)
+    public function get_authentication_status($headers, $show_statuses = 0)
     {
         $dmarcFailed = false;
-        /* If dkimproxy did not find a signature, stop here
-        */
-        if (($results = ($headers->others['x-dkim-authentication-results'] ?? '')) && strpos($results, 'none') !== false) {
-            $status = self::STATUS_NOSIG;
-        } else {
-            $hasAuthenticationResultHeaders = (bool) isset($headers->others['authentication-results']);
-            if ($hasAuthenticationResultHeaders) {
-                $results = $this->rfc5451_extract_authresheader($headers->others['authentication-results']);
-                $status = 0;
-                $title = '';
+        $hasAuthenticationResultHeaders = (bool) isset($headers->others['authentication-results']);
+        if ($hasAuthenticationResultHeaders) {
+            $results = $this->rfc5451_extract_authresheader($headers->others['authentication-results']);
+            $status = 0;
+            $title = '';
 
-                foreach ($results as $result) {
-                    $status = $status | (self::$RFC5451_authentication_results[$result['result']] ?? self::STATUS_FAIL);
-                    $title .= ($title ? '; ' : '') . $result['title'];
+            foreach ($results as $result) {
+                $status = $status | (self::$RFC5451_authentication_results[$result['result']] ?? self::STATUS_FAIL);
+                $title .= ($title ? '; ' : '') . $result['title'];
 
-                    if ($result['method'] === 'dmarc' && !$dmarcFailed) {
-                        $dmarcFailed = $result['result'] === 'fail';
-                    }
+                if ($result['method'] === 'dmarc' && !$dmarcFailed) {
+                    $dmarcFailed = $result['result'] === 'fail';
+                }
+            }
+
+            if ($status === self::STATUS_PASS || $status === self::STATUS_THIRD) {
+                // Extract emailaddress from From: header
+                $authorEmail = '';
+                $authorDomain = '';
+
+                // Use Roundcube's address parser on the raw header, so that every valid
+                // form counts: "Name <user@example.com>", "<user@example.com>" and a bare
+                // "user@example.com" (RFC 5322, section 3.4)
+                $from = rcube_mime::decode_address_list((string) $headers->from, 1, false);
+                $authorEmail = $from[1]['mailto'] ?? '';
+
+                if (str_contains($authorEmail, '@')) {
+                    $authorDomain = explode('@', $authorEmail, 2)[1];
                 }
 
-                if ($status === self::STATUS_PASS || $status === self::STATUS_THIRD) {
-                    // Extract emailaddress from From: header
-                    $authorEmail = '';
-                    $authorDomain = '';
+                if ($authorDomain) {
+                    $title = '';
+                    $authorDomainFound = false;
 
-                    // Use Roundcube's address parser on the raw header, so that every valid
-                    // form counts: "Name <user@example.com>", "<user@example.com>" and a bare
-                    // "user@example.com" (RFC 5322, section 3.4)
-                    $from = rcube_mime::decode_address_list((string) $headers->from, 1, false);
-                    $authorEmail = $from[1]['mailto'] ?? '';
+                    /* Verify if its an author's domain signature or a third party
+                    */
+                    foreach ($results as $result) {
+                        if (
+                            !in_array($result['method'], ['auth', 'dkim', 'dmarc', 'domainkeys'])
+                            || !is_array($result['props'])
+                        ) {
+                            continue;
+                        }
 
-                    if (str_contains($authorEmail, '@')) {
-                        $authorDomain = explode('@', $authorEmail, 2)[1];
-                    }
+                        if ($result['method'] === 'auth') {
+                            $method_props = $result['props']['smtp'] ?? '';
+                        } else {
+                            $method_props = $result['props']['header'];
+                        }
 
-                    if ($authorDomain) {
-                        $title = '';
-                        $authorDomainFound = false;
+                        if (!isset($method_props)) {
+                            continue;
+                        }
 
-                        /* Verify if its an author's domain signature or a third party
-                        */
-                        foreach ($results as $result) {
-                            if (
-                                !in_array($result['method'], ['auth', 'dkim', 'dmarc', 'domainkeys'])
-                                || !is_array($result['props'])
-                            ) {
-                                continue;
-                            }
+                        $pvalue = ''; // pvalue refers to the definition in RFC-5451 (p10)
 
-                            if ($result['method'] === 'auth') {
-                                $method_props = $result['props']['smtp'] ?? '';
-                            } else {
-                                $method_props = $result['props']['header'];
-                            }
+                        if (isset($method_props['d'])) {
+                            // d is required, but still not always present
+                            $pvalue = $method_props['d'];
+                        } elseif (isset($method_props['i'])) {
+                            $pvalue = substr($method_props['i'], strpos($method_props['i'], '@') + 1);
+                        } elseif ($result['method'] === 'dmarc' && isset($method_props['from'])) {
+                            // from is used with dmarc results
+                            $pvalue = $method_props['from'];
+                        } elseif ($result['method'] === 'auth' && isset($method_props['mailfrom'])) {
+                            // mailfrom is used with smtp.auth results (RFC-4954)
+                            $pvalue = $method_props['mailfrom'];
+                        }
 
-                            if (!isset($method_props)) {
-                                continue;
-                            }
+                        $isAuthorValid = false;
+                        if ($result['method'] === 'auth') {
+                            $isAuthorValid = $pvalue === $authorEmail;
+                        } else {
+                            $isAuthorValid = $pvalue === $authorDomain;
 
-                            $pvalue = ''; // pvalue refers to the definition in RFC-5451 (p10)
-
-                            if (isset($method_props['d'])) {
-                                // d is required, but still not always present
-                                $pvalue = $method_props['d'];
-                            } elseif (isset($method_props['i'])) {
-                                $pvalue = substr($method_props['i'], strpos($method_props['i'], '@') + 1);
-                            } elseif ($result['method'] === 'dmarc' && isset($method_props['from'])) {
-                                // from is used with dmarc results
-                                $pvalue = $method_props['from'];
-                            } elseif ($result['method'] === 'auth' && isset($method_props['mailfrom'])) {
-                                // mailfrom is used with smtp.auth results (RFC-4954)
-                                $pvalue = $method_props['mailfrom'];
-                            }
-
-                            $isAuthorValid = false;
-                            if ($result['method'] === 'auth') {
-                                $isAuthorValid = $pvalue === $authorEmail;
-                            } else {
-                                $isAuthorValid = $pvalue === $authorDomain;
-
-                                if (!$isAuthorValid) {
-                                    // Check if authorDomain is a subdomain of the signee
-                                    $isAuthorValid = str_ends_with($authorDomain, '.' . str_replace('@', '', $pvalue));
-                                }
-                            }
-
-                            if ($isAuthorValid) {
-                                $authorDomainFound = true;
-
-                                if ($status != self::STATUS_PASS) {
-                                    $status = self::STATUS_PASS;
-                                    $title = $result['title'];
-                                } else {
-                                    $title.= ($title ? '; ' : '') . $result['title'];
-                                }
-                            } else {
-                                if ($status == self::STATUS_THIRD) {
-                                    $title .= '; ' . $this->gettext('for') . ' ' . $pvalue . ' ' . $this->gettext('by') . ' ' . $result['title'];
-                                } elseif (!$authorDomainFound) {
-                                    $status = self::STATUS_THIRD;
-                                    $title = $pvalue . ' ' . $this->gettext('by') . ' ' . $result['title'];
-                                }
+                            if (!$isAuthorValid) {
+                                // Check if authorDomain is a subdomain of the signee
+                                $isAuthorValid = str_ends_with($authorDomain, '.' . str_replace('@', '', $pvalue));
                             }
                         }
-                    } elseif ($status === self::STATUS_PASS) {
-                        // Without the author's domain the signature cannot be shown as the
-                        // author's own, so do not report it as a pass
-                        $status = self::STATUS_THIRD;
-                    }
-                }
 
-                if (!$status) {
-                    $status = self::STATUS_NOSIG;
-                }
+                        if ($isAuthorValid) {
+                            $authorDomainFound = true;
 
-                /* Check for spamassassin's X-Spam-Status
-                */
-            } elseif ($headers->others['x-spam-status'] ?? null) {
-                $status = self::STATUS_NOSIG;
-
-                /* DKIM_* are defined at: http://search.cpan.org/~kmcgrail/Mail-SpamAssassin-3.3.2/lib/Mail/SpamAssassin/Plugin/DKIM.pm */
-                $results = $headers->others['x-spam-status'];
-                if (is_array($results)) {
-                    $results = end($results); // Should we take first or last header found? Last has probably been added by our own MTA
-                }
-
-                if (preg_match_all('/DKIM_[^,=]+/', $results, $m)) {
-                    if (array_search('DKIM_SIGNED', $m[0]) !== false) {
-                        if (array_search('DKIM_VALID', $m[0]) !== false) {
-                            if (array_search('DKIM_VALID_AU', $m[0])) {
+                            if ($status != self::STATUS_PASS) {
                                 $status = self::STATUS_PASS;
-                                $title = 'DKIM_SIGNED, DKIM_VALID, DKIM_VALID_AU';
+                                $title = $result['title'];
                             } else {
-                                $status = self::STATUS_THIRD;
-                                $title = 'DKIM_SIGNED, DKIM_VALID';
+                                $title.= ($title ? '; ' : '') . $result['title'];
                             }
                         } else {
-                            $status = self::STATUS_FAIL;
-                            $title = 'DKIM_SIGNED';
-                        }
-                    }
-                }
-            } elseif (($headers->others['dkim-signature'] ?? null) || ($headers->others['domainkey-signature'] ?? null)) {
-                $status = 0;
-
-                if ($uid) {
-                    $rcmail = rcmail::get_instance();
-                    if (($headers->others['dkim-signature'] ?? null) && ($rcmail->config->get('use_fallback_verifier'))) {
-                        if (!class_exists('Crypt_RSA')) {
-                            $autoload = require __DIR__ . "/../../vendor/autoload.php";
-                            $autoload->loadClass('Crypt_RSA'); // Preload for use in DKIM_Verify
-                        }
-
-                        try {
-                          $dkimVerify = new DKIM_Verify($rcmail->storage->get_raw_body($uid));
-                          $results = $dkimVerify->validate();
-                        } catch(Exception $e) {
-                          $results = [];
-
-                          $status = self::STATUS_NOSIG;
-                          $title = "Exception thrown by internal verifier: " . $e->getMessage();
-                        }
-
-                        if (count($results)) {
-                            $status = 0;
-                            $title = '';
-                            foreach ($results as $result) {
-                                foreach ($result as $res) {
-                                    if (count($res)) {
-                                        $status = $status | (isset(self::$RFC5451_authentication_results[$res['status']]) ? self::$RFC5451_authentication_results[$res['status']] : self::STATUS_FAIL);
-
-                                        if ($res['status'] == 'pass') {
-                                            $title .= ($title ? '; ' : '') . "dkim=pass (internal verifier)";
-                                        }
-                                    }
-                                }
-                            }
-
-                            if (!$title) {
-                                $title = $res['reason'];
+                            if ($status == self::STATUS_THIRD) {
+                                $title .= '; ' . $this->gettext('for') . ' ' . $pvalue . ' ' . $this->gettext('by') . ' ' . $result['title'];
+                            } elseif (!$authorDomainFound) {
+                                $status = self::STATUS_THIRD;
+                                $title = $pvalue . ' ' . $this->gettext('by') . ' ' . $result['title'];
                             }
                         }
                     }
+                } elseif ($status === self::STATUS_PASS) {
+                    // Without the author's domain the signature cannot be shown as the
+                    // author's own, so do not report it as a pass
+                    $status = self::STATUS_THIRD;
                 }
+            }
 
-                if (!$status) {
-                    $status = self::STATUS_NORES;
-                }
-            } else {
+            if (!$status) {
                 $status = self::STATUS_NOSIG;
             }
+        } elseif (($headers->others['dkim-signature'] ?? null) || ($headers->others['domainkey-signature'] ?? null)) {
+            $status = self::STATUS_NORES;
+        } else {
+            $status = self::STATUS_NOSIG;
         }
 
         if ($status == self::STATUS_NOSIG) {

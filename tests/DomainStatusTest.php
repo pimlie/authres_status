@@ -167,12 +167,26 @@ EOT;
         $this->assertEquals($expected, $result);
     }
 
+    public function test_signature_without_authres_header()
+    {
+        $headers = $this->create_header_object(null);
+        $headers->others['dkim-signature'] = 'v=1; a=rsa-sha256; d=email.com; s=default; b=XXXXXXXX';
+
+        $plugin = new authres_status();
+        $result = $plugin->get_authentication_status($headers);
+
+        $expected = <<<EOT
+<img src="plugins/authres_status/images/status_nores.png" alt="noauthresults" title="Signature found but no auth. results header. Server configuration problem?" class="authres-status-img" /> 
+EOT;
+
+        $this->assertEquals($expected, $result);
+    }
+
     protected function create_header_object($authres_header, $from = 'Test <test@email.com>')
     {
         $headers = new stdClass;
         $headers->from = $from;
         $headers->others = array(
-            'x-dkim-authentication-results' => false,
             'authentication-results' => $authres_header
         );
         return $headers;
