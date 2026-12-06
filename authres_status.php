@@ -305,6 +305,16 @@ class authres_status extends rcube_plugin
     public function get_authentication_status($headers, $show_statuses = 0)
     {
         $dmarcFailed = false;
+        $thirdTitle = '';
+
+        // Extract emailaddress from From: header
+        // Use Roundcube's address parser on the raw header, so that every valid
+        // form counts: "Name <user@example.com>", "<user@example.com>" and a bare
+        // "user@example.com" (RFC 5322, section 3.4)
+        $from = rcube_mime::decode_address_list((string) $headers->from, 1, false);
+        $authorEmail = strtolower($from[1]['mailto'] ?? '');
+        $authorDomain = explode('@', $authorEmail, 2)[1] ?? '';
+
         $hasAuthenticationResultHeaders = (bool) isset($headers->others['authentication-results']);
         if ($hasAuthenticationResultHeaders) {
             $results = $this->rfc5451_extract_authresheader($headers->others['authentication-results']);
@@ -312,103 +322,64 @@ class authres_status extends rcube_plugin
             $title = '';
 
             foreach ($results as $result) {
-                $status = $status | (self::$RFC5451_authentication_results[$result['result']] ?? self::STATUS_FAIL);
-                $title .= ($title ? '; ' : '') . $result['title'];
+                $resultStatus = self::$RFC5451_authentication_results[$result['result']] ?? self::STATUS_FAIL;
 
                 if ($result['method'] === 'dmarc' && !$dmarcFailed) {
                     $dmarcFailed = $result['result'] === 'fail';
                 }
-            }
 
-            if ($status === self::STATUS_PASS || $status === self::STATUS_THIRD) {
-                // Extract emailaddress from From: header
-                $authorEmail = '';
-                $authorDomain = '';
+                /* Verify if its an author's domain signature or a third party
+                */
+                if ($resultStatus === self::STATUS_PASS) {
+                    $header = array_map('strtolower', $result['props']['header'] ?? []);
+                    $smtp = array_map('strtolower', $result['props']['smtp'] ?? []);
+                    $pvalue = ''; // pvalue refers to the definition in RFC-5451 (p10)
 
-                // Use Roundcube's address parser on the raw header, so that every valid
-                // form counts: "Name <user@example.com>", "<user@example.com>" and a bare
-                // "user@example.com" (RFC 5322, section 3.4)
-                $from = rcube_mime::decode_address_list((string) $headers->from, 1, false);
-                $authorEmail = $from[1]['mailto'] ?? '';
+                    if ($result['method'] === 'dkim' || $result['method'] === 'domainkeys') {
+                        // d is required, but still not always present
+                        $pvalue = $header['d'] ?? $header['i'] ?? '';
+                    } elseif ($result['method'] === 'dmarc') {
+                        // from is used with dmarc results
+                        $pvalue = $header['from'] ?? '';
+                    } elseif ($result['method'] === 'spf') {
+                        $pvalue = $smtp['mailfrom'] ?? '';
+                    } elseif ($result['method'] === 'auth') {
+                        $pvalue = $smtp['auth'] ?? '';
 
-                if (str_contains($authorEmail, '@')) {
-                    $authorDomain = explode('@', $authorEmail, 2)[1];
-                }
-
-                if ($authorDomain) {
-                    $title = '';
-                    $authorDomainFound = false;
-
-                    /* Verify if its an author's domain signature or a third party
-                    */
-                    foreach ($results as $result) {
-                        if (
-                            !in_array($result['method'], ['auth', 'dkim', 'dmarc', 'domainkeys'])
-                            || !is_array($result['props'])
-                        ) {
-                            continue;
-                        }
-
-                        if ($result['method'] === 'auth') {
-                            $method_props = $result['props']['smtp'] ?? '';
-                        } else {
-                            $method_props = $result['props']['header'];
-                        }
-
-                        if (!isset($method_props)) {
-                            continue;
-                        }
-
-                        $pvalue = ''; // pvalue refers to the definition in RFC-5451 (p10)
-
-                        if (isset($method_props['d'])) {
-                            // d is required, but still not always present
-                            $pvalue = $method_props['d'];
-                        } elseif (isset($method_props['i'])) {
-                            $pvalue = substr($method_props['i'], strpos($method_props['i'], '@') + 1);
-                        } elseif ($result['method'] === 'dmarc' && isset($method_props['from'])) {
-                            // from is used with dmarc results
-                            $pvalue = $method_props['from'];
-                        } elseif ($result['method'] === 'auth' && isset($method_props['mailfrom'])) {
-                            // mailfrom is used with smtp.auth results (RFC-4954)
-                            $pvalue = $method_props['mailfrom'];
-                        }
-
-                        $isAuthorValid = false;
-                        if ($result['method'] === 'auth') {
-                            $isAuthorValid = $pvalue === $authorEmail;
-                        } else {
-                            $isAuthorValid = $pvalue === $authorDomain;
-
-                            if (!$isAuthorValid) {
-                                // Check if authorDomain is a subdomain of the signee
-                                $isAuthorValid = str_ends_with($authorDomain, '.' . str_replace('@', '', $pvalue));
-                            }
-                        }
-
-                        if ($isAuthorValid) {
-                            $authorDomainFound = true;
-
-                            if ($status != self::STATUS_PASS) {
-                                $status = self::STATUS_PASS;
-                                $title = $result['title'];
-                            } else {
-                                $title.= ($title ? '; ' : '') . $result['title'];
-                            }
-                        } else {
-                            if ($status == self::STATUS_THIRD) {
-                                $title .= '; ' . $this->gettext('for') . ' ' . $pvalue . ' ' . $this->gettext('by') . ' ' . $result['title'];
-                            } elseif (!$authorDomainFound) {
-                                $status = self::STATUS_THIRD;
-                                $title = $pvalue . ' ' . $this->gettext('by') . ' ' . $result['title'];
-                            }
+                        if ($pvalue !== $authorEmail) {
+                            // auth can be a login name, mailfrom is used with smtp.auth results (RFC-4954)
+                            $pvalue = $smtp['mailfrom'] ?? $pvalue;
                         }
                     }
-                } elseif ($status === self::STATUS_PASS) {
-                    // Without the author's domain the signature cannot be shown as the
-                    // author's own, so do not report it as a pass
-                    $status = self::STATUS_THIRD;
+
+                    if ($result['method'] === 'auth') {
+                        $isAuthorValid = $authorDomain && $pvalue === $authorEmail;
+                    } else {
+                        // i and mailfrom can be an address
+                        $pvalue = preg_replace('/^.*@/', '', $pvalue);
+                        // the author can also use a subdomain of the signing domain
+                        $isAuthorValid = $pvalue && ($pvalue === $authorDomain || str_ends_with($authorDomain, '.' . $pvalue));
+                    }
+
+                    if (!$isAuthorValid) {
+                        $resultStatus = self::STATUS_THIRD;
+                        $thirdTitle .= $thirdTitle ? '; ' : '';
+
+                        // eg arc and sender-id have no domain
+                        if ($pvalue) {
+                            $thirdTitle .= ($thirdTitle ? $this->gettext('for') . ' ' : '') . $pvalue . ' ';
+                        }
+
+                        $thirdTitle .= $this->gettext('by') . ' ' . $result['title'];
+                    }
                 }
+
+                if ($resultStatus !== self::STATUS_THIRD) {
+                    $title .= ($title ? '; ' : '') . $result['title'];
+                }
+
+                // none only counts when there are no other results
+                $status |= $resultStatus & ~self::STATUS_NOSIG;
             }
 
             if (!$status) {
@@ -426,7 +397,8 @@ class authres_status extends rcube_plugin
         } elseif ($status == self::STATUS_NORES) {
             $image = 'status_nores.png';
             $alt = 'noauthresults';
-        } elseif (($status == self::STATUS_PASS) || ($status == self::STATUS_PASS + self::STATUS_NOSIG)) {
+        } elseif (($status == self::STATUS_PASS) || ($status == self::STATUS_PASS + self::STATUS_THIRD)) {
+            $status = self::STATUS_PASS;
             $image = 'status_pass.png';
             $alt = 'signaturepass';
         } else {
@@ -438,12 +410,15 @@ class authres_status extends rcube_plugin
                 $image = 'status_partial_pass.png';
                 $alt = 'partialpass';
             } elseif ($status >= self::STATUS_FAIL) {
+                $status = self::STATUS_FAIL;
                 $image = 'status_fail.png';
                 $alt = 'invalidsignature';
             } elseif ($status >= self::STATUS_WARN) {
+                $status = self::STATUS_WARN;
                 $image = 'status_warn.png';
                 $alt = 'temporaryinvalid';
             } elseif ($status >= self::STATUS_THIRD) {
+                $title = $thirdTitle;
                 $image = 'status_third.png';
                 $alt = 'thirdparty';
             }
