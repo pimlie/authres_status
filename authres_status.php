@@ -216,7 +216,7 @@ class authres_status extends rcube_plugin
 	return array('content' => preg_replace('/(<span>.*)(<span class="adr">)/', '$1' . $this->img_status . ' $2 ', $p['content']));
 	}
 	
-    /* See https://tools.ietf.org/html/rfc5451
+    /* See https://www.rfc-editor.org/rfc/rfc8601
     */
     public function rfc5451_extract_authresheader($headers)
     {
@@ -253,43 +253,58 @@ class authres_status extends rcube_plugin
                 $header = substr($header, strlen($m[0]));
             }
 
+            // split on ; but not within a comment or quoted string, eg 'dkim=pass    (1024-bit key; insecure key)' should be matched as one
+            // comments are replaced by spaces in $resinfos, $header_parts keeps them for the title
+            $header_parts = $resinfos = array('');
+            $n = $depth = 0;
+            $quoted = $escaped = false;
+            foreach (str_split($header) as $char) {
+                $in_comment = $depth;
+                if ($escaped) {
+                    $escaped = false;
+                } elseif ($char === '\\') {
+                    $escaped = $depth || $quoted;
+                } elseif ($char === '"' && !$depth) {
+                    $quoted = !$quoted;
+                } elseif ($char === '(' && !$quoted) {
+                    $depth++;
+                } elseif ($char === ')' && $depth) {
+                    $depth--;
+                } elseif ($char === ';' && !$depth && !$quoted) {
+                    $n++;
+                    $header_parts[$n] = $resinfos[$n] = '';
+                    continue;
+                }
+
+                $header_parts[$n] .= $char;
+                $resinfos[$n] .= $depth || $in_comment ? ' ' : $char;
+            }
+
+            // a comment or quoted string which is not closed could hide a result
+            if ($depth || $quoted) {
+                continue;
+            }
+
             // With trusted_mtas set, a header is only trusted if its authserv-id could be read and
             // is in the list. Anything else may have been added by the sender, so fail closed.
             $trusted = $authservid !== false && in_array($authservid, $this->trusted_mtas, true);
             if (!count($this->trusted_mtas) || $trusted) {
-                $resinfos = array();
-                $header_parts = explode(";", $header);
-                while (count($header_parts)) {
-                    $header_part = array_shift($header_parts);
-
-                    // check whether part is not from within comment, eg 'dkim=pass    (1024-bit key; insecure key)' should be matched as one
-                    if (preg_match('/\([^)]*$/', $header_part)) {
-                        $resinfos[] = trim($header_part . ';' . array_shift($header_parts));
-                    } else {
-                        $resinfos[] = trim($header_part);
-                    }
-                }
-
-                foreach ($resinfos as $resinfo) {
-                    if (preg_match('/^(' . implode("|", self::$RFC5451_authentication_methods) . ')' . $cfws . '=' . $cfws . '(' . implode("|", array_keys(self::$RFC5451_authentication_results)) . ')' . $cfws . '(\(.*?\))?/i', $resinfo, $m, PREG_OFFSET_CAPTURE)) {
+                foreach ($resinfos as $n => $resinfo) {
+                    if (preg_match('/^\s*((' . implode("|", self::$RFC5451_authentication_methods) . ')\s*(?:\/\s*1\s*)?=\s*(' . implode("|", array_keys(self::$RFC5451_authentication_results)) . ')(\s*))/i', $resinfo, $m, PREG_OFFSET_CAPTURE)) {
                         $parsed_resinfo = array(
-                            'title'  => trim($m[0][0]),
-                            'method' => $m[1][0],
-                            'result' => $m[6][0],
-                            'reason' => isset($m[7]) ? $m[7][0] : '',
+                            'title'  => trim(substr($header_parts[$n], $m[1][1], strlen($m[1][0]))),
+                            'method' => $m[2][0],
+                            'result' => $m[3][0],
+                            'reason' => trim(substr($header_parts[$n], $m[4][1], strlen($m[4][0]))),
                             'props'  => array()
                         );
 
-                        $propspec = trim(($m[0][1] > 0 ? substr($resinfo, 0, $m[0][1]) : '') . substr($resinfo, strlen($m[0][0])));
-                        if ($propspec) {
-                            if (preg_match_all('/(' . implode("|", self::$RFC5451_ptypes) . ')' . $cfws . '\.' . $cfws . '(' . implode("|", self::$RFC5451_properties) . ')' . $cfws . '=' . $cfws . '([^\s]*)/i', $propspec, $m)) {
-                                foreach ($m[0] as $k => $v) {
-                                    if (!isset($parsed_resinfo['props'][$m[1][$k]])) {
-                                        $parsed_resinfo['props'][$m[1][$k]] = array();
-                                    }
-
-                                    $parsed_resinfo['props'][$m[1][$k]] [$m[6][$k]] = $m[11][$k];
-                                }
+                        // only match a property at the start of a word, eg 'header.s=header.d=example.com' and 'reason="no header.d=example.com"' have no header.d
+                        $propspec = substr($resinfo, strlen($m[0][0]));
+                        if (preg_match_all('/\G\s*(?:(' . implode("|", self::$RFC5451_ptypes) . ')\s*\.\s*(' . implode("|", self::$RFC5451_properties) . ')\s*=\s*)?((?:"(?:[^"\\\\]++|\\\\.)*+"|[^\s"]++)++)/is', $propspec, $m)) {
+                            foreach (array_filter($m[1]) as $k => $ptype) {
+                                // a quoted value is used without the quotes
+                                $parsed_resinfo['props'][$ptype][$m[2][$k]] = preg_replace('/^"([^"\\\\]*)"$/', '$1', $m[3][$k]);
                             }
                         }
 
