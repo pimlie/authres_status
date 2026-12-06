@@ -200,10 +200,15 @@ class authres_status extends rcube_plugin
 	}
     public function message_headers($p)
     {
-        $this->populate_message_headers($p);
+        // also called for attached messages, their headers have no uid
+        if (!empty($p['headers']->uid)) {
+            $this->populate_message_headers($p);
 
-        $p['output']['from']['value'] = $this->img_status . $p['output']['from']['value'];
-        $p['output']['from']['html'] = true;
+            if (isset($p['output']['from'])) {
+                $p['output']['from']['value'] = $this->img_status . $p['output']['from']['value'];
+                $p['output']['from']['html'] = true;
+            }
+        }
 
         return $p;
     }

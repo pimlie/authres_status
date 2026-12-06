@@ -13,6 +13,41 @@ use PHPUnit\Framework\TestCase;
 class MessageViewTest extends TestCase
 {
 
+    public function test_badge_before_sender()
+    {
+        $plugin = new authres_status();
+        $result = $plugin->message_headers($this->create_hook_args('mail.domain.net; dkim=pass header.d=email.com'));
+
+        $expected = <<<EOT
+<img src="plugins/authres_status/images/status_pass.png" alt="signaturepass" title="Valid signature(s) from the sender's domain. verified by dkim=pass" class="authres-status-img"> <span class="adr">Test</span>
+EOT;
+
+        $this->assertEquals($expected, $result['output']['from']['value']);
+    }
+
+    public function test_attached_message_gets_no_badge()
+    {
+        $plugin = new authres_status();
+        $plugin->message_headers($this->create_hook_args('mail.domain.net; dkim=pass header.d=email.com'));
+
+        // the headers of a message/rfc822 part have no uid
+        $args = $this->create_hook_args('mail.domain.net; dkim=pass header.d=email.com', null);
+        $result = $plugin->message_headers($args);
+
+        $this->assertEquals($args['output'], $result['output']);
+    }
+
+    public function test_no_from_row_is_added()
+    {
+        $args = $this->create_hook_args('mail.domain.net; dkim=pass header.d=email.com');
+        $args['output'] = array();
+
+        $plugin = new authres_status();
+        $result = $plugin->message_headers($args);
+
+        $this->assertEquals(array(), $result['output']);
+    }
+
     public function test_summary_with_dollar_in_result_comment()
     {
         $plugin = new authres_status();
@@ -51,10 +86,10 @@ EOT;
         class_alias(get_class($rcmail), 'rcmail');
     }
 
-    protected function create_hook_args($authres_header)
+    protected function create_hook_args($authres_header, $uid = 7)
     {
         $headers = new stdClass;
-        $headers->uid = 7;
+        $headers->uid = $uid;
         $headers->from = 'Test <test@email.com>';
         $headers->others = array(
             'authentication-results' => $authres_header
