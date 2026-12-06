@@ -43,7 +43,7 @@ class ImageUrlTest extends TestCase
     {
         $headers = new stdClass();
         $headers->from = 'Test <test@example.com>';
-        $headers->others = ['x-dkim-authentication-results' => false, 'authentication-results' => self::AUTHRES];
+        $headers->others = ['authentication-results' => self::AUTHRES];
 
         $html = $plugin->get_authentication_status($headers);
 

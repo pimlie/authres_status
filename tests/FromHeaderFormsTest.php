@@ -23,7 +23,7 @@ class FromHeaderFormsTest extends TestCase
     {
         $headers = new stdClass();
         $headers->from = $from;
-        $headers->others = ['x-dkim-authentication-results' => false, 'authentication-results' => $authres];
+        $headers->others = ['authentication-results' => $authres];
 
         $html = (new authres_status())->get_authentication_status($headers);
 
