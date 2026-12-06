@@ -5,11 +5,6 @@ use stdClass;
 use authres_status;
 use PHPUnit\Framework\TestCase;
 
-/**
- * rcmail is replaced, keep that away from the other tests
- *
- * @runTestsInSeparateProcesses
- */
 class MessageListTest extends TestCase
 {
 
@@ -34,41 +29,8 @@ class MessageListTest extends TestCase
 
     protected function setUp(): void
     {
-        // rcmail with the list badges enabled, also used as its config, storage and output
-        $rcmail = new class {
-            public static $search_set;
-            public static $env;
-            public $config;
-            public $storage;
-            public $output;
-
-            public function __construct()
-            {
-                $this->config = $this->storage = $this->output = $this;
-            }
-
-            public static function get_instance()
-            {
-                return new self();
-            }
-
-            public function get($name, $def = null)
-            {
-                return $name === 'enable_authres_status_column' ? true : $def;
-            }
-
-            public function get_search_set()
-            {
-                return self::$search_set;
-            }
-
-            public function set_env($name, $value)
-            {
-                self::$env[$name] = $value;
-            }
-        };
-
-        class_alias(get_class($rcmail), 'rcmail');
+        \rcmail::$prefs = ['enable_authres_status_column' => true];
+        \rcmail::$search_set = null;
     }
 
     protected function create_header_object($uid, $folder)
@@ -77,7 +39,7 @@ class MessageListTest extends TestCase
         $headers->uid = $uid;
         $headers->folder = $folder;
         $headers->from = 'Test <test@email.com>';
-        $headers->others = array();
+        $headers->others = [];
         return $headers;
     }
 }

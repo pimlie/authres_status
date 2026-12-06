@@ -5,11 +5,6 @@ use stdClass;
 use authres_status;
 use PHPUnit\Framework\TestCase;
 
-/**
- * rcmail is replaced, keep that away from the other tests
- *
- * @runTestsInSeparateProcesses
- */
 class MessageViewTest extends TestCase
 {
 
@@ -40,12 +35,12 @@ EOT;
     public function test_no_from_row_is_added()
     {
         $args = $this->create_hook_args('mail.domain.net; dkim=pass header.d=email.com');
-        $args['output'] = array();
+        $args['output'] = [];
 
         $plugin = new authres_status();
         $result = $plugin->message_headers($args);
 
-        $this->assertEquals(array(), $result['output']);
+        $this->assertEquals([], $result['output']);
     }
 
     public function test_summary_with_dollar_in_result_comment()
@@ -63,27 +58,7 @@ EOT;
 
     protected function setUp(): void
     {
-        // rcmail without any setting, also used as its config
-        $rcmail = new class {
-            public $config;
-
-            public function __construct()
-            {
-                $this->config = $this;
-            }
-
-            public static function get_instance()
-            {
-                return new self();
-            }
-
-            public function get($name, $def = null)
-            {
-                return $def;
-            }
-        };
-
-        class_alias(get_class($rcmail), 'rcmail');
+        \rcmail::$prefs = [];
     }
 
     protected function create_hook_args($authres_header, $uid = 7)
@@ -91,14 +66,14 @@ EOT;
         $headers = new stdClass;
         $headers->uid = $uid;
         $headers->from = 'Test <test@email.com>';
-        $headers->others = array(
+        $headers->others = [
             'authentication-results' => $authres_header
-        );
+        ];
 
-        return array(
-            'output' => array('from' => array('value' => '<span class="adr">Test</span>', 'html' => true)),
+        return [
+            'output' => ['from' => ['value' => '<span class="adr">Test</span>', 'html' => true]],
             'headers' => $headers,
             'uid' => '7',
-        );
+        ];
     }
 }

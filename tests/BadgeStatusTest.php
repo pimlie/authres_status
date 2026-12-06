@@ -26,7 +26,7 @@ class BadgeStatusTest extends TestCase
         $alice = 'Alice <alice@example.org>';
         $ceo = 'CEO <ceo@victim.example>';
 
-        return array(
+        return [
             // gmail
             'gmail' => [$alice, 'mx.google.com; dkim=pass header.i=@example.org header.s=google header.b=AbCdEfGh; arc=pass (i=1 spf=pass spfdomain=example.org dkim=pass dkdomain=example.org dmarc=pass fromdomain=example.org); spf=pass (google.com: domain of alice@example.org designates 209.85.220.41 as permitted sender) smtp.mailfrom=alice@example.org; dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=example.org', 'signaturepass'],
             'gmail, esp signs first and uses its own bounce domain' => [$alice, 'mx.google.com; dkim=pass header.i=@sendgrid.net header.s=smtpapi header.b=AAAA; dkim=pass header.i=@example.org header.s=s1 header.b=BBBB; spf=pass (google.com: domain of bounces@em.sendgrid.net designates 203.0.113.5 as permitted sender) smtp.mailfrom=bounces@em.sendgrid.net; dmarc=pass (p=QUARANTINE sp=QUARANTINE dis=NONE) header.from=example.org', 'signaturepass'],
@@ -122,7 +122,7 @@ class BadgeStatusTest extends TestCase
             'spf of another domain before dkim of the author' => [$alice, 'mx.example.org; spf=pass smtp.mailfrom=bounce.esp.example; dkim=pass header.d=example.org', 'signaturepass'],
             'spf of another domain after dkim of the author' => [$alice, 'mx.example.org; dkim=pass header.d=example.org; spf=pass smtp.mailfrom=bounce.esp.example', 'signaturepass'],
             'dmarc fail next to dkim and spf of the author' => [$alice, 'mx.example.org; dkim=pass header.d=example.org; spf=pass smtp.mailfrom=example.org; dmarc=fail header.from=example.org', 'invalidsignature'],
-        );
+        ];
     }
 
     public function test_third_party_title()
@@ -206,7 +206,7 @@ EOT;
 
     public static function provide_statuses()
     {
-        return array(
+        return [
             'no signature' => [1, 'mx.example.org; dkim=none'],
             'no auth results' => [2, null],
             'pass' => [4, 'mx.example.org; dkim=pass header.d=example.org'],
@@ -214,16 +214,16 @@ EOT;
             'third party' => [16, 'mx.example.org; dkim=pass header.d=esp.example'],
             'temporary invalid' => [32, 'mx.example.org; spf=softfail smtp.mailfrom=example.org'],
             'invalid' => [64, 'mx.example.org; dkim=fail header.d=example.org'],
-        );
+        ];
     }
 
     protected function create_header_object($authres_header, $from)
     {
         $headers = new stdClass;
         $headers->from = $from;
-        $headers->others = array(
+        $headers->others = [
             'authentication-results' => $authres_header
-        );
+        ];
         return $headers;
     }
 }

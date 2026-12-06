@@ -4,11 +4,6 @@ namespace AuthresStatusTests;
 use authres_status;
 use PHPUnit\Framework\TestCase;
 
-/**
- * rcmail is replaced, keep that away from the other tests
- *
- * @runTestsInSeparateProcesses
- */
 class InitTest extends TestCase
 {
 
@@ -42,39 +37,10 @@ class InitTest extends TestCase
         $this->assertEquals([], $plugin->hooks);
     }
 
-    protected function setUp(): void
-    {
-        // rcmail with a task and a config, which returns the given prefs
-        $rcmail = new class {
-            public static $instance;
-            public $task;
-            public $prefs;
-            public $config;
-
-            public function __construct()
-            {
-                $this->config = $this;
-            }
-
-            public static function get_instance()
-            {
-                return self::$instance;
-            }
-
-            public function get($name, $def = null)
-            {
-                return $this->prefs[$name] ?? $def;
-            }
-        };
-
-        $rcmail::$instance = $rcmail;
-        class_alias(get_class($rcmail), 'rcmail');
-    }
-
     protected function init($task, $prefs)
     {
         \rcmail::get_instance()->task = $task;
-        \rcmail::get_instance()->prefs = $prefs;
+        \rcmail::$prefs = $prefs;
 
         $plugin = new authres_status();
         $plugin->init();

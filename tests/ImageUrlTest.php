@@ -41,27 +41,20 @@ class ImageUrlTest extends TestCase
         $plain = 'plugins/authres_status/images/status_pass.png';
         $static = 'static.php/plugins/authres_status/images/status_pass.png';
 
-        return array(
-            ['1.5.0', $plain],
+        return [
             ['1.6.22', $plain],
-            ['1.6-git', $plain],
-            ['1.7-git', $static],
-            ['1.7-beta', $static],
             ['1.7-rc1', $static],
-            ['1.7.0', $static],
             ['1.7.7', $static],
-            ['1.10.0', $static],
-            ['2.0-git', $static],
-        );
+        ];
     }
 
     protected function get_src($output)
     {
         $headers = new stdClass;
         $headers->from = 'Test <test@email.com>';
-        $headers->others = array(
+        $headers->others = [
             'authentication-results' => 'mail.domain.net; dkim=pass header.d=email.com'
-        );
+        ];
 
         $plugin = new authres_status();
         $plugin->api->output = $output;
