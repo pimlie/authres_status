@@ -78,7 +78,7 @@ class authres_status extends rcube_plugin
             $this->trusted_mtas = array_filter((array)$rcmail->config->get('trusted_mtas'));
             $this->max_header_size = (int)$rcmail->config->get('authres_status_max_header_size', $this->max_header_size);
         } elseif ($rcmail->task == 'settings') {
-            $dont_override = $rcmail->config->get('dont_override', []);
+            $dont_override = (array)$rcmail->config->get('dont_override');
 
             $this->override = [
                 'column'        => !in_array('enable_authres_status_column', $dont_override),
@@ -86,8 +86,11 @@ class authres_status extends rcube_plugin
                 'trusted_mtas'    => !in_array('trusted_mtas', $dont_override),
             ];
 
-            // only has the icon of our settings section
-            $this->include_stylesheet($this->local_skin_path() . '/authres_status.css');
+            // only has the icon of our settings section, a skin can also have none
+            $css = $this->local_skin_path() . '/authres_status.css';
+            if (is_file($this->home . '/' . $css) || is_file(RCUBE_INSTALL_PATH . $css)) {
+                $this->include_stylesheet($css);
+            }
 
             if (in_array(true, $this->override)) {
                 $this->add_hook('preferences_list', [$this, 'preferences_list']);
@@ -239,7 +242,7 @@ class authres_status extends rcube_plugin
     public function message_summary($p)
     {
         // the tooltip can contain $1 or \1
-        return ['content' => preg_replace('/(<span>.*)(<span class="adr">)/', '$1' . addcslashes((string)$this->img_status, '\\$') . ' $2 ', $p['content'])];
+        return ['content' => preg_replace('/(<span>.*?)(<span class="adr">)/', '$1' . addcslashes((string)$this->img_status, '\\$') . ' $2 ', $p['content'])];
     }
 
     /* See https://www.rfc-editor.org/rfc/rfc8601

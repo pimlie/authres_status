@@ -5,6 +5,10 @@ if (!defined('RCUBE_VERSION')) {
     define('RCUBE_VERSION', '1.6.0');
 }
 
+if (!defined('RCUBE_INSTALL_PATH')) {
+    define('RCUBE_INSTALL_PATH', __DIR__ . '/../vendor/roundcube/roundcubemail/');
+}
+
 // used by Roundcube's html class
 define('RCUBE_CHARSET', 'UTF-8');
 
@@ -12,6 +16,7 @@ class rcube_plugin
 {
 
     public $urlbase = 'plugins/authres_status/';
+    public $home = __DIR__ . '/..';
     public $hooks = [];
     public $includes = [];
     public $api;
