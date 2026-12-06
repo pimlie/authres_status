@@ -54,7 +54,6 @@ class authres_status extends rcube_plugin
 
     private $override;
     private $img_status;
-    private $message_headers_done = false;
     private $trusted_mtas = [];
     private $max_header_size = 65536;
 
@@ -192,24 +191,16 @@ class authres_status extends rcube_plugin
         }
 
         return $p;
-		}
-		
-		private function populate_message_headers($p){
-        /* We only have to check the headers once and this method is executed more than once,
-        /* so let's cache the result
-        */
-        if (!$this->message_headers_done) {
-            $this->message_headers_done = true;
+    }
 
-            $show_statuses = $this->show_statuses();
-            $this->img_status = $this->get_authentication_status($p['headers'], $show_statuses);
-        }
-	}
     public function message_headers($p)
     {
         // also called for attached messages, their headers have no uid
         if (!empty($p['headers']->uid)) {
-            $this->populate_message_headers($p);
+            // this method is executed more than once, so let's cache the result
+            if (!isset($this->img_status)) {
+                $this->img_status = $this->get_authentication_status($p['headers'], $this->show_statuses());
+            }
 
             if (isset($p['output']['from'])) {
                 $p['output']['from']['value'] = $this->img_status . $p['output']['from']['value'];
