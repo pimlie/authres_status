@@ -22,5 +22,6 @@ jobs:
         with:
           php-version: ${{ matrix.php }}
           coverage: none
+          extensions: intl
       - run: composer install --no-interaction --no-progress
       - run: composer test

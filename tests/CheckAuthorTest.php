@@ -40,7 +40,8 @@ class CheckAuthorTest extends TestCase
 
             // smtp auth
             'auth is the author' => ['auth', ['smtp' => ['auth' => 'a@example.com']], 'a@example.com', ['a@example.com', true]],
-            'auth login name with mailfrom' => ['auth', ['smtp' => ['auth' => 'alice', 'mailfrom' => 'a@example.com']], 'a@example.com', ['a@example.com', true]],
+            'auth login name with mailfrom' => ['auth', ['smtp' => ['auth' => 'alice', 'mailfrom' => 'a@example.com']], 'a@example.com', ['alice', false]],
+            'auth without smtp.auth uses mailfrom' => ['auth', ['smtp' => ['mailfrom' => 'a@example.com']], 'a@example.com', ['a@example.com', true]],
             'auth of another user' => ['auth', ['smtp' => ['auth' => 'b@example.com']], 'a@example.com', ['b@example.com', false]],
             'auth without author' => ['auth', ['smtp' => ['auth' => '']], '', ['', false]],
 
