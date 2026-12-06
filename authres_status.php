@@ -250,10 +250,12 @@ class authres_status extends rcube_plugin
         }
 
         $results = [];
+        $size = 0;
         foreach ($headers as $header) {
-            // a real header is only a few kB, don't parse a huge one
-            if (strlen($header) > $this->max_header_size) {
-                continue;
+            // real headers are only a few kB, the first ones are added by our own mta
+            $size += strlen($header);
+            if ($size > $this->max_header_size) {
+                break;
             }
 
             // split on ; but not within a comment or quoted string, eg 'dkim=pass    (1024-bit key; insecure key)' should be matched as one
@@ -295,7 +297,7 @@ class authres_status extends rcube_plugin
                 foreach ($resinfos as $n => $resinfo) {
                     if (preg_match('/^\s*((' . implode("|", self::$RFC5451_authentication_methods) . ')\s*(?:\/\s*1\s*)?=\s*(' . implode("|", array_keys(self::$RFC5451_authentication_results)) . ')(?![\w-])\s*)/i', $resinfo, $m, PREG_OFFSET_CAPTURE)) {
                         $parsed_resinfo = [
-                            'title'  => trim(substr($header_parts[$n], $m[1][1], strlen($m[1][0]))),
+                            'title'  => substr(trim(substr($header_parts[$n], $m[1][1], strlen($m[1][0]))), 0, 200),
                             'method' => strtolower($m[2][0]),
                             'result' => strtolower($m[3][0]),
                             'props'  => []

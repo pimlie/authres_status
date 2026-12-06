@@ -31,5 +31,6 @@ $config = [];
 // To only show authentication results from mta's you trust, add their authserv-id's here
 //$config['trusted_mtas'] = ['your.mta.hostname'];
 
-// Authentication-Results headers larger than this (in bytes) are ignored, default 65536
+// Max size (in bytes) of all Authentication-Results headers of a message, eg a forwarded message has one per hop.
+// The newest headers come first, older ones after this size are ignored, default 65536
 //$config['authres_status_max_header_size'] = 65536;
