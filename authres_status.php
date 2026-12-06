@@ -307,9 +307,6 @@ class authres_status extends rcube_plugin
         $thirdTitle = '';
 
         // Extract emailaddress from From: header
-        // Use Roundcube's address parser on the raw header, so that every valid
-        // form counts: "Name <user@example.com>", "<user@example.com>" and a bare
-        // "user@example.com" (RFC 5322, section 3.4)
         $from = rcube_mime::decode_address_list((string) $headers->from, 1, false);
         $authorEmail = strtolower($from[1]['mailto'] ?? '');
         $authorDomain = explode('@', $authorEmail, 2)[1] ?? '';
@@ -432,13 +429,6 @@ class authres_status extends rcube_plugin
         return '';
     }
 
-    /**
-     * URL of an image in the plugin's images folder
-     *
-     * The HTML output knows how Roundcube serves static files: the assets_path option and,
-     * since 1.7, the static.php endpoint. The JSON output, used when the message list is
-     * loaded or refreshed, has no such helper, so then use the default location.
-     */
     protected function image_url($image)
     {
         $path = $this->urlbase . 'images/' . $image;
@@ -447,6 +437,7 @@ class authres_status extends rcube_plugin
             return $this->api->output->asset_url($path);
         }
 
+        // the json output has no asset_url, 1.7 (also -rc and -git) serves plugin files by static.php
         return (version_compare(RCUBE_VERSION, '1.6.99', '>') ? 'static.php/' : '') . $path;
     }
 }
