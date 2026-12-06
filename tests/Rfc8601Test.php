@@ -189,6 +189,10 @@ class Rfc8601Test extends TestCase
                 'example.com 1; dkim=pass header.d=example.com',
                 ['dkim=pass header.d=example.com']
             ],
+            'authserv-id with /' => [
+                'mx.example.com/q;spf=pass; dkim=pass header.d=example.com',
+                ['spf=pass', 'dkim=pass header.d=example.com']
+            ],
             'quoted authserv-id' => [
                 '"dkim=pass"; spf=pass smtp.mailfrom=example.com',
                 ['spf=pass smtp.mailfrom=example.com']

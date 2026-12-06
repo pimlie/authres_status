@@ -224,35 +224,8 @@ class authres_status extends rcube_plugin
             $headers = array($headers);
         }
 
-        //rfc2822 token setup
-        $crlf        = "(?:\r\n)";
-        $wsp         = "[\t ]";
-        $text        = "[\\x01-\\x09\\x0B\\x0C\\x0E-\\x7F]";
-        $quoted_pair = "(?:\\\\$text)";
-        $fws         = "(?:(?:$wsp*$crlf)?$wsp+)";
-        $ctext       = "[\\x01-\\x08\\x0B\\x0C\\x0E-\\x1F" . "!-'*-[\\]-\\x7F]";
-        $comment     = "(\\((?:$fws?(?:$ctext|$quoted_pair|(?1)))*" . "$fws?\\))";
-        $cfws        = "(?:(?:$fws?$comment)*(?:(?:$fws?$comment)|$fws))" . "?";
-        $atom        = "[a-z0-9!#$%&\'*+-\/=?^_`{|}~]+";
-
         $results = array();
         foreach ($headers as $header) {
-            $authservid = false;
-            if (preg_match('/^' . $cfws . '((?=.{1,254}$)((?=[a-z0-9-]{1,63}\.)(xn--)?[a-z0-9]+(-[a-z0-9]+)*\.)+[a-z]{2,63}(\/[^\s]*)?)' . $cfws . '(\(.*?\))?' . $cfws . ';/i', trim($header), $m)) {
-                $authservid = $m[3];
-                $header = substr($header, strlen($m[0]));
-            } elseif (count($this->trusted_mtas) && preg_match(
-                '/^' . $cfws . '(?<authservid>[^\s;()]+)(?:' . $cfws . '[0-9]+)?'
-                    . $cfws . '(\(.*?\))?' . $cfws . ';/i',
-                trim($header),
-                $m
-            )) {
-                // RFC 8601 allows any token as authserv-id, optionally followed by a version.
-                // Only needed here to compare it with trusted_mtas.
-                $authservid = $m['authservid'];
-                $header = substr($header, strlen($m[0]));
-            }
-
             // split on ; but not within a comment or quoted string, eg 'dkim=pass    (1024-bit key; insecure key)' should be matched as one
             // comments are replaced by spaces in $resinfos, $header_parts keeps them for the title
             $header_parts = $resinfos = array('');
@@ -285,9 +258,8 @@ class authres_status extends rcube_plugin
                 continue;
             }
 
-            // With trusted_mtas set, a header is only trusted if its authserv-id could be read and
-            // is in the list. Anything else may have been added by the sender, so fail closed.
-            $trusted = $authservid !== false && in_array($authservid, $this->trusted_mtas, true);
+            // with trusted_mtas the header should start with a trusted authserv-id, optionally followed by a version
+            $trusted = preg_match('/^\s*("?)([^\s"]+)\1(\s+\d+)?\s*$/', $resinfos[0], $m) && in_array(strtolower($m[2]), array_map('strtolower', $this->trusted_mtas), true);
             if (!count($this->trusted_mtas) || $trusted) {
                 foreach ($resinfos as $n => $resinfo) {
                     if (preg_match('/^\s*((' . implode("|", self::$RFC5451_authentication_methods) . ')\s*(?:\/\s*1\s*)?=\s*(' . implode("|", array_keys(self::$RFC5451_authentication_results)) . ')(\s*))/i', $resinfo, $m, PREG_OFFSET_CAPTURE)) {
