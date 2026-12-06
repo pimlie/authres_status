@@ -56,6 +56,7 @@ class authres_status extends rcube_plugin
     private $img_status;
     private $message_headers_done = false;
     private $trusted_mtas = [];
+    private $max_header_size = 65536;
 
     public function init()
     {
@@ -89,6 +90,7 @@ class authres_status extends rcube_plugin
         }
 
         $this->trusted_mtas = $rcmail->config->get('trusted_mtas', array());
+        $this->max_header_size = (int)$rcmail->config->get('authres_status_max_header_size', $this->max_header_size);
     }
 
     public function storage_init($p)
@@ -216,7 +218,7 @@ class authres_status extends rcube_plugin
 	return array('content' => preg_replace('/(<span>.*)(<span class="adr">)/', '$1' . $this->img_status . ' $2 ', $p['content']));
 	}
 	
-    /* See https://tools.ietf.org/html/rfc5451
+    /* See https://www.rfc-editor.org/rfc/rfc8601
     */
     public function rfc5451_extract_authresheader($headers)
     {
@@ -224,72 +226,65 @@ class authres_status extends rcube_plugin
             $headers = array($headers);
         }
 
-        //rfc2822 token setup
-        $crlf        = "(?:\r\n)";
-        $wsp         = "[\t ]";
-        $text        = "[\\x01-\\x09\\x0B\\x0C\\x0E-\\x7F]";
-        $quoted_pair = "(?:\\\\$text)";
-        $fws         = "(?:(?:$wsp*$crlf)?$wsp+)";
-        $ctext       = "[\\x01-\\x08\\x0B\\x0C\\x0E-\\x1F" . "!-'*-[\\]-\\x7F]";
-        $comment     = "(\\((?:$fws?(?:$ctext|$quoted_pair|(?1)))*" . "$fws?\\))";
-        $cfws        = "(?:(?:$fws?$comment)*(?:(?:$fws?$comment)|$fws))" . "?";
-        $atom        = "[a-z0-9!#$%&\'*+-\/=?^_`{|}~]+";
-
         $results = array();
         foreach ($headers as $header) {
-            $authservid = false;
-            if (preg_match('/^' . $cfws . '((?=.{1,254}$)((?=[a-z0-9-]{1,63}\.)(xn--)?[a-z0-9]+(-[a-z0-9]+)*\.)+[a-z]{2,63}(\/[^\s]*)?)' . $cfws . '(\(.*?\))?' . $cfws . ';/i', trim($header), $m)) {
-                $authservid = $m[3];
-                $header = substr($header, strlen($m[0]));
-            } elseif (count($this->trusted_mtas) && preg_match(
-                '/^' . $cfws . '(?<authservid>[^\s;()]+)(?:' . $cfws . '[0-9]+)?'
-                    . $cfws . '(\(.*?\))?' . $cfws . ';/i',
-                trim($header),
-                $m
-            )) {
-                // RFC 8601 allows any token as authserv-id, optionally followed by a version.
-                // Only needed here to compare it with trusted_mtas.
-                $authservid = $m['authservid'];
-                $header = substr($header, strlen($m[0]));
+            // a real header is only a few kB, don't parse a huge one
+            if (strlen($header) > $this->max_header_size) {
+                continue;
             }
 
-            // With trusted_mtas set, a header is only trusted if its authserv-id could be read and
-            // is in the list. Anything else may have been added by the sender, so fail closed.
-            $trusted = $authservid !== false && in_array($authservid, $this->trusted_mtas, true);
-            if (!count($this->trusted_mtas) || $trusted) {
-                $resinfos = array();
-                $header_parts = explode(";", $header);
-                while (count($header_parts)) {
-                    $header_part = array_shift($header_parts);
-
-                    // check whether part is not from within comment, eg 'dkim=pass    (1024-bit key; insecure key)' should be matched as one
-                    if (preg_match('/\([^)]*$/', $header_part)) {
-                        $resinfos[] = trim($header_part . ';' . array_shift($header_parts));
-                    } else {
-                        $resinfos[] = trim($header_part);
-                    }
+            // split on ; but not within a comment or quoted string, eg 'dkim=pass    (1024-bit key; insecure key)' should be matched as one
+            // comments are replaced by spaces in $resinfos, $header_parts keeps them for the title
+            $header_parts = $resinfos = array('');
+            $n = $depth = 0;
+            $quoted = $escaped = false;
+            for ($i = 0, $len = strlen($header); $i < $len; $i++) {
+                $char = $header[$i];
+                $in_comment = $depth;
+                if ($escaped) {
+                    $escaped = false;
+                } elseif ($char === '\\') {
+                    $escaped = $depth || $quoted;
+                } elseif ($char === '"' && !$depth) {
+                    $quoted = !$quoted;
+                } elseif ($char === '(' && !$quoted) {
+                    $depth++;
+                } elseif ($char === ')' && $depth) {
+                    $depth--;
+                } elseif ($char === ';' && !$depth && !$quoted) {
+                    $n++;
+                    $header_parts[$n] = $resinfos[$n] = '';
+                    continue;
                 }
 
-                foreach ($resinfos as $resinfo) {
-                    if (preg_match('/^(' . implode("|", self::$RFC5451_authentication_methods) . ')' . $cfws . '=' . $cfws . '(' . implode("|", array_keys(self::$RFC5451_authentication_results)) . ')' . $cfws . '(\(.*?\))?/i', $resinfo, $m, PREG_OFFSET_CAPTURE)) {
+                $header_parts[$n] .= $char;
+                $resinfos[$n] .= $depth || $in_comment ? ' ' : $char;
+            }
+
+            // a comment or quoted string which is not closed could hide a result
+            if ($depth || $quoted) {
+                continue;
+            }
+
+            // with trusted_mtas the header should start with a trusted authserv-id, optionally followed by a version
+            $trusted = preg_match('/^\s*("?)([^\s"]+)\1(\s+\d+)?\s*$/', $resinfos[0], $m) && in_array(strtolower($m[2]), array_map('strtolower', $this->trusted_mtas), true);
+            if (!count($this->trusted_mtas) || $trusted) {
+                foreach ($resinfos as $n => $resinfo) {
+                    if (preg_match('/^\s*((' . implode("|", self::$RFC5451_authentication_methods) . ')\s*(?:\/\s*1\s*)?=\s*(' . implode("|", array_keys(self::$RFC5451_authentication_results)) . ')(?![\w-])(\s*))/i', $resinfo, $m, PREG_OFFSET_CAPTURE)) {
                         $parsed_resinfo = array(
-                            'title'  => trim($m[0][0]),
-                            'method' => $m[1][0],
-                            'result' => $m[6][0],
-                            'reason' => isset($m[7]) ? $m[7][0] : '',
+                            'title'  => trim(substr($header_parts[$n], $m[1][1], strlen($m[1][0]))),
+                            'method' => strtolower($m[2][0]),
+                            'result' => strtolower($m[3][0]),
+                            'reason' => trim(substr($header_parts[$n], $m[4][1], strlen($m[4][0]))),
                             'props'  => array()
                         );
 
-                        $propspec = trim(($m[0][1] > 0 ? substr($resinfo, 0, $m[0][1]) : '') . substr($resinfo, strlen($m[0][0])));
-                        if ($propspec) {
-                            if (preg_match_all('/(' . implode("|", self::$RFC5451_ptypes) . ')' . $cfws . '\.' . $cfws . '(' . implode("|", self::$RFC5451_properties) . ')' . $cfws . '=' . $cfws . '([^\s]*)/i', $propspec, $m)) {
-                                foreach ($m[0] as $k => $v) {
-                                    if (!isset($parsed_resinfo['props'][$m[1][$k]])) {
-                                        $parsed_resinfo['props'][$m[1][$k]] = array();
-                                    }
-
-                                    $parsed_resinfo['props'][$m[1][$k]] [$m[6][$k]] = $m[11][$k];
-                                }
+                        // only match a property at the start of a word, eg 'header.s=header.d=example.com' and 'reason="no header.d=example.com"' have no header.d
+                        $propspec = substr($resinfo, strlen($m[0][0]));
+                        if (preg_match_all('/\G\s*(?:(' . implode("|", self::$RFC5451_ptypes) . ')\s*\.\s*(' . implode("|", self::$RFC5451_properties) . ')\s*=\s*)?((?:"(?:[^"\\\\]++|\\\\.)*+"|[^\s"]++)++)/is', $propspec, $m)) {
+                            foreach (array_filter($m[1]) as $k => $ptype) {
+                                // a quoted value is used without the quotes
+                                $parsed_resinfo['props'][strtolower($ptype)][strtolower($m[2][$k])] = preg_replace('/^"([^"\\\\]*)"$/', '$1', $m[3][$k]);
                             }
                         }
 
