@@ -1,6 +1,6 @@
 # authres_status plugin for roundcube
 
-This plugin checks the Authentication-Results headers that were added by your MTA and displays an icon to show the verification status. Parsing of the Authentication-Results headers is more or less done according to [RFC5451](https://tools.ietf.org/html/rfc5451) which supports DKIM, DomainKeys, SPF, Sender-ID, iprev and SMTP AUTH result values.
+This plugin checks the Authentication-Results headers that were added by your MTA and displays an icon to show the verification status. Parsing of the Authentication-Results headers is more or less done according to [RFC8601](https://www.rfc-editor.org/rfc/rfc8601) which supports DKIM, DomainKeys, SPF, Sender-ID and SMTP AUTH result values.
 
 This plugin is partially based on [dkimstatus](https://github.com/jvehent/dkimstatus) by jvehent, which was based on a plugin by [Vladimir Mach](http://www.wladik.net).
 
@@ -13,7 +13,7 @@ If not using composer, copy all files to your plugins/ folder and add 'authres_s
 If you want to show the status icon next to the sender in your message list, enable this in your settings. You can also choose which statuses you would like to see/ignore.
 
 ### Trusted mta's (since v0.3)
-An email can be passed through many mta's before it finally ends up in your mailbox. Each mta can add additional headers to the email, thus also Authentication-Result headers. This makes it possible for a malicious mta to add a Authentication-Result header that has a passing result, eventhough the signature is invalid (or not existing). Section [2.2](https://tools.ietf.org/html/rfc5451#section-2.2) of RFC5451 states that every Authentication-Result headers should start with an authserv-id which has a similar syntax as a fully-qualified domain name. Often the authserv-id is equal to the fqdn of the mta.
+An email can be passed through many mta's before it finally ends up in your mailbox. Each mta can add additional headers to the email, thus also Authentication-Result headers. This makes it possible for a malicious mta to add a Authentication-Result header that has a passing result, eventhough the signature is invalid (or not existing). Section [2.2](https://www.rfc-editor.org/rfc/rfc8601#section-2.2) of RFC8601 states that every Authentication-Result headers should start with an authserv-id. Often the authserv-id is equal to the fqdn of the mta.
 
 Since version 0.3 you can add a comma separated list of authserv-id's that you trust, then only results from those mta's will be displayed. If you are not sure what the authserv-id from your mta is, toggle the 'raw message headers' display in the preview pane and look for a **Authentication-Results** header. It should look like:
 ```
