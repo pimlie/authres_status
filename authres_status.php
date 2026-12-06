@@ -108,7 +108,11 @@ class authres_status extends rcube_plugin
             $rcmail = rcmail::get_instance();
 
             if ($this->override['column']) {
-                $input = new html_checkbox(['name' => '_enable_authres_status_column', 'id' => 'enable_authres_status_column', 'value' => 1]);
+                $input = new html_checkbox([
+                    'name' => '_enable_authres_status_column',
+                    'id' => 'enable_authres_status_column',
+                    'value' => 1,
+                ]);
                 $args['blocks']['authrescolumn'] = [
                     'name' => rcube::Q($this->gettext('title_enable_column')),
                     'options' => [
@@ -121,7 +125,10 @@ class authres_status extends rcube_plugin
             }
 
             if ($this->override['trusted_mtas']) {
-                $input = new html_inputfield(['name' => '_trusted_mtas', 'id' => 'trusted_mtas']);
+                $input = new html_inputfield([
+                    'name' => '_trusted_mtas',
+                    'id' => 'trusted_mtas',
+                ]);
                 $args['blocks']['authrestrusted'] = [
                     'name' => rcube::Q($this->gettext('title_trusted_mtas')),
                     'options' => [
@@ -141,7 +148,11 @@ class authres_status extends rcube_plugin
                 ];
 
                 foreach ([1, 2, 4, 8, 16, 32, 64] as $status) {
-                    $input = new html_checkbox(['name' => '_show_statuses[]', 'id' => 'enable_authres_status_' . $status, 'value' => $status]);
+                    $input = new html_checkbox([
+                        'name' => '_show_statuses[]',
+                        'id' => 'enable_authres_status_' . $status,
+                        'value' => $status,
+                    ]);
                     $args['blocks']['authresstatus']['options']['enable' . $status] = [
                         'title' => html::label('enable_authres_status_' . $status, rcube::Q($this->gettext('label_include_status' . $status))),
                         'content' => $input->show($show_statuses & $status),
@@ -429,7 +440,12 @@ class authres_status extends rcube_plugin
         if ($show_statuses & $status) {
             // not every translation ends with a space
             $title = trim(trim($this->gettext($alt)) . ' ' . $title);
-            return html::img(['src' => $this->image_url($image), 'alt' => $alt, 'title' => $title, 'class' => 'authres-status-img']) . ' ';
+            return html::img([
+                'src' => $this->image_url($image),
+                'alt' => $alt,
+                'title' => $title,
+                'class' => 'authres-status-img',
+            ]) . ' ';
         }
 
         return '';
