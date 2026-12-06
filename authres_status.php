@@ -83,7 +83,7 @@ class authres_status extends rcube_plugin
             $this->include_script('authres_status.js');
         }
 
-        if ($this->override['column'] || $this->override['statuses']) {
+        if (in_array(true, $this->override)) {
             $this->add_hook('preferences_list', array($this, 'preferences_list'));
             $this->add_hook('preferences_sections_list', array($this, 'preferences_section'));
             $this->add_hook('preferences_save', array($this, 'preferences_save'));
