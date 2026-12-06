@@ -56,6 +56,7 @@ class authres_status extends rcube_plugin
     private $img_status;
     private $message_headers_done = false;
     private $trusted_mtas = [];
+    private $max_header_size = 65536;
 
     public function init()
     {
@@ -89,6 +90,7 @@ class authres_status extends rcube_plugin
         }
 
         $this->trusted_mtas = $rcmail->config->get('trusted_mtas', array());
+        $this->max_header_size = (int)$rcmail->config->get('authres_status_max_header_size', $this->max_header_size);
     }
 
     public function storage_init($p)
@@ -226,6 +228,11 @@ class authres_status extends rcube_plugin
 
         $results = array();
         foreach ($headers as $header) {
+            // a real header is only a few kB, don't parse a huge one
+            if (strlen($header) > $this->max_header_size) {
+                continue;
+            }
+
             // split on ; but not within a comment or quoted string, eg 'dkim=pass    (1024-bit key; insecure key)' should be matched as one
             // comments are replaced by spaces in $resinfos, $header_parts keeps them for the title
             $header_parts = $resinfos = array('');

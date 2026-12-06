@@ -248,8 +248,19 @@ class Rfc8601Test extends TestCase
     public function test_long_header_is_parsed()
     {
         $plugin = new authres_status();
-        $results = $plugin->rfc5451_extract_authresheader('example.com; dkim=pass (' . str_repeat('a; ', 50000) . ') header.d=example.com header.b=' . str_repeat('A', 50000));
+        $results = $plugin->rfc5451_extract_authresheader('example.com; dkim=pass (' . str_repeat('a; ', 15000) . ') header.d=example.com header.b=' . str_repeat('A', 15000));
 
         $this->assertSame(['d' => 'example.com'], $results[0]['props']['header']);
+    }
+
+    public function test_huge_header_is_ignored()
+    {
+        $plugin = new authres_status();
+        $results = $plugin->rfc5451_extract_authresheader([
+            'example.com; dkim=pass header.d=example.com header.b=' . str_repeat('A', 65536),
+            'example.com; spf=pass smtp.mailfrom=example.com',
+        ]);
+
+        $this->assertSame(['spf'], array_column($results, 'method'));
     }
 }
