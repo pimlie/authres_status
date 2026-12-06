@@ -86,6 +86,7 @@ class PreferencesTest extends TestCase
         // rcmail with only a config, which returns the given prefs
         $rcmail = new class {
             public static $prefs;
+            public $task = 'mail';
             public $config;
             public $output;
 

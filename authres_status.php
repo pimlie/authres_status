@@ -65,32 +65,36 @@ class authres_status extends rcube_plugin
         $rcmail = rcmail::get_instance();
         $this->load_config();
 
-        $this->add_hook('storage_init', array($this, 'storage_init'));
-        $this->add_hook('messages_list', array($this, 'messages_list'));
-        $this->add_hook('message_headers_output', array($this, 'message_headers'));
-        $this->add_hook('template_object_messagesummary', array($this, 'message_summary'));
+        if ($rcmail->task == 'mail') {
+            $this->add_hook('storage_init', array($this, 'storage_init'));
+            $this->add_hook('messages_list', array($this, 'messages_list'));
+            $this->add_hook('message_headers_output', array($this, 'message_headers'));
+            $this->add_hook('template_object_messagesummary', array($this, 'message_summary'));
 
-        $dont_override = $rcmail->config->get('dont_override', array());
+            if ($rcmail->config->get('enable_authres_status_column')) {
+                $this->include_script('authres_status.js');
+            }
 
-        $this->override = array(
-            'column'        => !in_array('enable_authres_status_column', $dont_override),
-            'statuses'      => !in_array('show_statuses', $dont_override),
-            'trusted_mtas'    => !in_array('trusted_mtas', $dont_override),
-        );
+            $this->trusted_mtas = array_filter((array)$rcmail->config->get('trusted_mtas'));
+            $this->max_header_size = (int)$rcmail->config->get('authres_status_max_header_size', $this->max_header_size);
+        } elseif ($rcmail->task == 'settings') {
+            $dont_override = $rcmail->config->get('dont_override', array());
 
-        $this->include_stylesheet($this->local_skin_path() . '/authres_status.css');
-        if ($rcmail->config->get('enable_authres_status_column')) {
-            $this->include_script('authres_status.js');
+            $this->override = array(
+                'column'        => !in_array('enable_authres_status_column', $dont_override),
+                'statuses'      => !in_array('show_statuses', $dont_override),
+                'trusted_mtas'    => !in_array('trusted_mtas', $dont_override),
+            );
+
+            // only has the icon of our settings section
+            $this->include_stylesheet($this->local_skin_path() . '/authres_status.css');
+
+            if (in_array(true, $this->override)) {
+                $this->add_hook('preferences_list', array($this, 'preferences_list'));
+                $this->add_hook('preferences_sections_list', array($this, 'preferences_section'));
+                $this->add_hook('preferences_save', array($this, 'preferences_save'));
+            }
         }
-
-        if (in_array(true, $this->override)) {
-            $this->add_hook('preferences_list', array($this, 'preferences_list'));
-            $this->add_hook('preferences_sections_list', array($this, 'preferences_section'));
-            $this->add_hook('preferences_save', array($this, 'preferences_save'));
-        }
-
-        $this->trusted_mtas = array_filter((array)$rcmail->config->get('trusted_mtas'));
-        $this->max_header_size = (int)$rcmail->config->get('authres_status_max_header_size', $this->max_header_size);
     }
 
     public function storage_init($p)

@@ -12,6 +12,8 @@ class rcube_plugin
 {
 
     public $urlbase = 'plugins/authres_status/';
+    public $hooks = [];
+    public $includes = [];
     public $api;
 
     public function __construct()
@@ -30,14 +32,17 @@ class rcube_plugin
 
     public function add_hook($hook, $callback)
     {
+        $this->hooks[] = $hook;
     }
 
     public function include_stylesheet($fn)
     {
+        $this->includes[] = $fn;
     }
 
     public function include_script($fn)
     {
+        $this->includes[] = $fn;
     }
 
     public function local_skin_path()
