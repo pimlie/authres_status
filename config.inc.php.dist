@@ -5,7 +5,7 @@
 // If you wish to protect certain variables to be overriden by the user, add them to 
 // dont_override in your main config/config.inc.php
 //
-// Set to true to enable authentication result column in message list, default false
+// Set to true to show the status icon next to the sender in the message list, default false
 //$config['enable_authres_status_column'] = false;
 
 // Set to true to use internal DKIM verifier, default false

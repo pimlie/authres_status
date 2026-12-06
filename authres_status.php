@@ -59,7 +59,7 @@ class authres_status extends rcube_plugin
 
     public function init()
     {
-        $this->add_texts('localization', true);
+        $this->add_texts('localization');
 
         $rcmail = rcmail::get_instance();
         $this->load_config();
@@ -72,24 +72,21 @@ class authres_status extends rcube_plugin
         $dont_override = $rcmail->config->get('dont_override', array());
 
         $this->override = array(
-            'list_cols'     => !in_array('list_cols', $dont_override),
             'column'        => !in_array('enable_authres_status_column', $dont_override),
             'fallback'      => !in_array('use_fallback_verifier', $dont_override),
             'statuses'      => !in_array('show_statuses', $dont_override),
             'trusted_mtas'    => !in_array('trusted_mtas', $dont_override),
         );
 
-        if ($this->override['list_cols']) {
-            $this->include_stylesheet($this->local_skin_path() . '/authres_status.css');
-            if ($rcmail->config->get('enable_authres_status_column')) {
-                $this->include_script('authres_status.js');
-            }
+        $this->include_stylesheet($this->local_skin_path() . '/authres_status.css');
+        if ($rcmail->config->get('enable_authres_status_column')) {
+            $this->include_script('authres_status.js');
+        }
 
-            if ($this->override['column'] || $this->override['fallback'] || $this->override['statuses']) {
-                $this->add_hook('preferences_list', array($this, 'preferences_list'));
-                $this->add_hook('preferences_sections_list', array($this, 'preferences_section'));
-                $this->add_hook('preferences_save', array($this, 'preferences_save'));
-            }
+        if ($this->override['column'] || $this->override['fallback'] || $this->override['statuses']) {
+            $this->add_hook('preferences_list', array($this, 'preferences_list'));
+            $this->add_hook('preferences_sections_list', array($this, 'preferences_section'));
+            $this->add_hook('preferences_save', array($this, 'preferences_save'));
         }
 
         $this->trusted_mtas = $rcmail->config->get('trusted_mtas', array());
@@ -164,8 +161,6 @@ class authres_status extends rcube_plugin
     {
         if ($args['section'] == 'authres_status') {
             $args['prefs']['enable_authres_status_column'] = isset($_POST["_enable_authres_status_column"]) && $_POST["_enable_authres_status_column"] == 1;
-            $list_cols = rcmail::get_instance()->config->get('list_cols');
-
             $args['prefs']['use_fallback_verifier'] = isset($_POST["_use_fallback_verifier"]) && $_POST["_use_fallback_verifier"] == 1;
 
             if (isset($_POST['_trusted_mtas'])) {
@@ -177,20 +172,6 @@ class authres_status extends rcube_plugin
             } else {
                 $args['prefs']['trusted_mtas'] = array();
             }
-
-            if (!is_array($list_cols)) {
-                $list_cols = array();
-            }
-
-            if ($args['prefs']['enable_authres_status_column']) {
-                if (!in_array('authres_status', $list_cols)) {
-                    $list_cols[] = 'authres_status';
-                }
-            } else {
-                $list_cols = array_diff($list_cols, array('authres_status'));
-            }
-
-            $args['prefs']['list_cols'] = $list_cols;
 
             if (is_array($_POST["_show_statuses"])) {
                 $args['prefs']['show_statuses'] = (int)array_sum($_POST["_show_statuses"]);
@@ -205,25 +186,15 @@ class authres_status extends rcube_plugin
         if (!empty($p['messages'])) {
             $rcmail = rcmail::get_instance();
             if ($rcmail->config->get('enable_authres_status_column')) {
-                $layout = $rcmail->config->get('layout');
-                if ($layout == 'widescreen') {
-                    $authres_flags = array();
-                }
+                $authres_flags = array();
 
                 $show_statuses = (int)$rcmail->config->get('show_statuses');
-                foreach ($p['messages'] as $index => $message) {
+                foreach ($p['messages'] as $message) {
                     $img_status = $this->get_authentication_status($message, $show_statuses, $message->uid);
-
-                    if ($layout == 'widescreen') {
-                        $authres_flags[$message->uid] = $img_status;
-                    } else {
-                        $p['messages'][$index]->list_cols['authres_status'] = $img_status;
-                    }
+                    $authres_flags[$message->uid] = $img_status;
                 }
 
-                if ($layout == 'widescreen') {
-                    $rcmail->output->set_env('authres_flags', $authres_flags);
-                }
+                $rcmail->output->set_env('authres_flags', $authres_flags);
             }
         }
 
