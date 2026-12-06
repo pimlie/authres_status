@@ -1,5 +1,7 @@
 <?php
 
+$config = array();
+
 // RoundCube plugin authres_status default settings
 //
 // If you wish to protect certain variables to be overriden by the user, add them to 
