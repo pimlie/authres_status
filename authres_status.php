@@ -83,13 +83,13 @@ class authres_status extends rcube_plugin
             $this->include_script('authres_status.js');
         }
 
-        if ($this->override['column'] || $this->override['statuses']) {
+        if (in_array(true, $this->override)) {
             $this->add_hook('preferences_list', array($this, 'preferences_list'));
             $this->add_hook('preferences_sections_list', array($this, 'preferences_section'));
             $this->add_hook('preferences_save', array($this, 'preferences_save'));
         }
 
-        $this->trusted_mtas = $rcmail->config->get('trusted_mtas', array());
+        $this->trusted_mtas = array_filter((array)$rcmail->config->get('trusted_mtas'));
         $this->max_header_size = (int)$rcmail->config->get('authres_status_max_header_size', $this->max_header_size);
     }
 
@@ -122,10 +122,7 @@ class authres_status extends rcube_plugin
 
             if ($this->override['statuses']) {
                 $statuses = array(1, 2, 4, 8, 16, 32, 64);
-                $show_statuses = $rcmail->config->get('show_statuses');
-                if ($show_statuses === null) {
-                    $show_statuses = array_sum($statuses) - self::STATUS_NOSIG;
-                }
+                $show_statuses = $this->show_statuses();
 
                 foreach ($statuses as $status) {
                     $args['blocks']['authresstatus']['name'] = $this->gettext('title_include_status');
@@ -144,7 +141,7 @@ class authres_status extends rcube_plugin
     {
         $args['list']['authres_status'] = array(
             'id' => 'authres_status',
-            'section' => rcube_utils::rep_specialchars_output($this->gettext('section_title'))
+            'section' => $this->gettext('section_title')
         );
 
         return $args;
@@ -153,24 +150,21 @@ class authres_status extends rcube_plugin
     public function preferences_save($args)
     {
         if ($args['section'] == 'authres_status') {
-            $args['prefs']['enable_authres_status_column'] = isset($_POST["_enable_authres_status_column"]) && $_POST["_enable_authres_status_column"] == 1;
+            $args['prefs']['enable_authres_status_column'] = rcube_utils::get_input_value('_enable_authres_status_column', rcube_utils::INPUT_POST) == 1;
 
-            if (isset($_POST['_trusted_mtas'])) {
-                $trusted_mtas = array_map(function($value) {
-                    return trim($value);
-                }, explode(",", $_POST["_trusted_mtas"]));
+            $trusted_mtas = array_map('trim', explode(",", rcube_utils::get_input_string('_trusted_mtas', rcube_utils::INPUT_POST)));
+            $args['prefs']['trusted_mtas'] = array_diff($trusted_mtas, array(""));
 
-                $args['prefs']['trusted_mtas'] = array_diff($trusted_mtas, array(""));
-            } else {
-                $args['prefs']['trusted_mtas'] = array();
-            }
-
-            if (is_array($_POST["_show_statuses"])) {
-                $args['prefs']['show_statuses'] = (int)array_sum($_POST["_show_statuses"]);
-            }
+            // browsers don't send unchecked boxes
+            $args['prefs']['show_statuses'] = array_sum(array_map('intval', (array)rcube_utils::get_input_value('_show_statuses', rcube_utils::INPUT_POST)));
         }
 
         return $args;
+    }
+
+    private function show_statuses()
+    {
+        return (int)rcmail::get_instance()->config->get('show_statuses', self::STATUS_ALL);
     }
 
     public function messages_list($p)
@@ -180,7 +174,7 @@ class authres_status extends rcube_plugin
             if ($rcmail->config->get('enable_authres_status_column')) {
                 $authres_flags = array();
 
-                $show_statuses = (int)$rcmail->config->get('show_statuses');
+                $show_statuses = $this->show_statuses();
                 foreach ($p['messages'] as $message) {
                     $img_status = $this->get_authentication_status($message, $show_statuses);
                     $authres_flags[$message->uid] = $img_status;
@@ -200,7 +194,7 @@ class authres_status extends rcube_plugin
         if (!$this->message_headers_done) {
             $this->message_headers_done = true;
 
-            $show_statuses = (int)rcmail::get_instance()->config->get('show_statuses');
+            $show_statuses = $this->show_statuses();
             $this->img_status = $this->get_authentication_status($p['headers'], $show_statuses);
         }
 	}
@@ -297,7 +291,7 @@ class authres_status extends rcube_plugin
         return $results;
     }
 
-    public function get_authentication_status($headers, $show_statuses = 0)
+    public function get_authentication_status($headers, $show_statuses = self::STATUS_ALL)
     {
         $dmarcFailed = false;
         $thirdTitle = '';
@@ -419,7 +413,7 @@ class authres_status extends rcube_plugin
             }
         }
 
-        if (!$show_statuses || ($show_statuses & $status)) {
+        if ($show_statuses & $status) {
             return '<img src="' . $this->image_url($image) . '" alt="' . $alt . '" title="' . $this->gettext($alt) . htmlentities($title ?? '') . '" class="authres-status-img" /> ';
         }
 

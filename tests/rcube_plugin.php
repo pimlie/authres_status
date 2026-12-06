@@ -10,6 +10,31 @@ class rcube_plugin
 
     public $urlbase = 'plugins/authres_status/';
 
+    public function add_texts($dir)
+    {
+    }
+
+    public function load_config()
+    {
+    }
+
+    public function add_hook($hook, $callback)
+    {
+    }
+
+    public function include_stylesheet($fn)
+    {
+    }
+
+    public function include_script($fn)
+    {
+    }
+
+    public function local_skin_path()
+    {
+        return 'skins/elastic';
+    }
+
     public function gettext($p)
     {
         global $labels;
