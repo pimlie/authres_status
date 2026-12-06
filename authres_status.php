@@ -568,13 +568,63 @@ class authres_status extends rcube_plugin
         }
 
         if (!$show_statuses || ($show_statuses & $status)) {
-            $staticBase = 'static.php/';
-            if (version_compare(RCUBE_VERSION, '1.7.0') < 0) {
-                $staticBase = '';
-            }
-            return '<img src="' . $staticBase . $this->urlbase . 'images/' . $image . '" alt="' . $alt . '" title="' . $this->gettext($alt) . htmlentities($title ?? '') . '" class="authres-status-img" /> ';
+            return '<img src="' . $this->image_url($image) . '" alt="' . $alt . '" title="' . $this->gettext($alt) . htmlentities($title ?? '') . '" class="authres-status-img" /> ';
         }
 
         return '';
+    }
+
+    /**
+     * URL of an image in the plugin's images folder
+     *
+     * The HTML output knows how Roundcube serves static files: the assets_path option and,
+     * since 1.7, the static.php endpoint. The JSON output, used when the message list is
+     * loaded or refreshed, has no such helper, so then use the default location.
+     */
+    protected function image_url($image)
+    {
+        $path = $this->urlbase . 'images/' . $image;
+        $output = $this->rcmail_output();
+
+        if (is_object($output) && method_exists($output, 'asset_url')) {
+            return $output->asset_url($path);
+        }
+
+        if (self::version_at_least($this->rcube_version(), '1.7.0')) {
+            return 'static.php/' . $path;
+        }
+
+        return $path;
+    }
+
+    /**
+     * Whether $version is at least $minimum, compared by major.minor.patch
+     *
+     * Missing parts count as 0 and anything after the numbers is ignored, so pre-releases
+     * like 1.7-rc1 or 1.7-git count as 1.7.0. (PHP's version_compare() puts them before 1.7.0.)
+     */
+    public static function version_at_least($version, $minimum)
+    {
+        return version_compare(self::version_numbers($version), self::version_numbers($minimum), '>=');
+    }
+
+    /**
+     * The major.minor.patch part of a version, e.g. "1.7.0" for "1.7-rc1"
+     */
+    private static function version_numbers($version)
+    {
+        preg_match('/^(\d+)(?:\.(\d+))?(?:\.(\d+))?/', trim((string) $version), $m);
+
+        return (int) ($m[1] ?? 0) . '.' . (int) ($m[2] ?? 0) . '.' . (int) ($m[3] ?? 0);
+    }
+
+    protected function rcmail_output()
+    {
+        return class_exists('rcmail', false) ? rcmail::get_instance()->output : null;
+    }
+
+    protected function rcube_version()
+    {
+        return RCUBE_VERSION;
     }
 }
