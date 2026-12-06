@@ -64,6 +64,23 @@ class PreferencesTest extends TestCase
         $this->assertSame([], $prefs['trusted_mtas']);
     }
 
+    public function test_trusted_mtas_in_config()
+    {
+        $header = 'mx.example.org; dkim=pass header.d=example.org';
+
+        \rcmail::$prefs = array('trusted_mtas' => 'mx.example.org');
+        $plugin = new authres_status();
+        $plugin->init();
+        $this->assertNotEmpty($plugin->rfc5451_extract_authresheader($header));
+        $this->assertEmpty($plugin->rfc5451_extract_authresheader('evil.example; dkim=pass header.d=example.org'));
+
+        // an empty string is no trusted mta
+        \rcmail::$prefs = array('trusted_mtas' => '');
+        $plugin = new authres_status();
+        $plugin->init();
+        $this->assertNotEmpty($plugin->rfc5451_extract_authresheader($header));
+    }
+
     protected function setUp(): void
     {
         // rcmail with only a config, which returns the given prefs

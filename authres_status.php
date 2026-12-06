@@ -89,7 +89,7 @@ class authres_status extends rcube_plugin
             $this->add_hook('preferences_save', array($this, 'preferences_save'));
         }
 
-        $this->trusted_mtas = $rcmail->config->get('trusted_mtas', array());
+        $this->trusted_mtas = array_filter((array)$rcmail->config->get('trusted_mtas'));
         $this->max_header_size = (int)$rcmail->config->get('authres_status_max_header_size', $this->max_header_size);
     }
 
