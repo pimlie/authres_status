@@ -24,6 +24,8 @@ Authentication-Results: example.com;
 
 The text between `Authentication-Results:` and the first `;` is the authserv-id, in the example above it is `example.com`.
 
+Without trusted mta's every Authentication-Results header is used, also headers without an authserv-id (eg postfix can add those for smtp auth, see #25). With trusted mta's only headers that start with one of your authserv-id's are used, so if your mta adds an authserv-id you should set it here.
+
 ## Translations
 
 Similar to the roundcube project itself this plugin uses Transifex for translations. Please make any translation changes here: https://app.transifex.com/roundcube/roundcube-webmail/plugin-authres_status/
