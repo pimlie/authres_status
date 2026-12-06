@@ -9,6 +9,11 @@ Icons by [brankic1979](http://brankic1979.com/icons);
 ## Install
 If not using composer, copy all files to your plugins/ folder and add 'authres_status' to your $config['plugins'] array in config/main.inc.php or config/config.inc.php.
 
+### Your mta
+The plugin only shows the results that your mta added, it doesn't verify anything itself. The internal DKIM verifier has been removed in v0.8, it verified the message while reading it and could be fooled.
+
+Postfix alone doesn't check DKIM or DMARC, so use a milter that checks both, eg rspamd or opendkim with opendmarc. Without DMARC results a mail with a forged From domain and no signature is only shown as no signature.
+
 ## Configuration
 If you want to show the status icon next to the sender in your message list, enable this in your settings. With the Elastic skin there is no separate status column, the icon is shown before the sender. You can also choose which statuses you would like to see/ignore.
 
