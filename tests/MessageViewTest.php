@@ -56,6 +56,15 @@ EOT;
         $this->assertEquals($expected, $result['content']);
     }
 
+    public function test_summary_with_more_addresses()
+    {
+        $plugin = new authres_status();
+        $plugin->message_headers($this->create_hook_args('mail.domain.net; spf=pass smtp.mailfrom=email.com'));
+        $result = $plugin->message_summary(['content' => '<div><span>To <span class="adr">A</span>, 1 more<span style="display:none">, <span class="adr">B</span></span></span></div>']);
+
+        $this->assertStringContainsString('To <img ', $result['content']);
+    }
+
     protected function setUp(): void
     {
         \rcmail::$prefs = [];

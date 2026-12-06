@@ -24,14 +24,14 @@ Authentication-Results: example.com;
 
 The text between `Authentication-Results:` and the first `;` is the authserv-id, in the example above it is `example.com`.
 
-Without trusted mta's every Authentication-Results header is used, also headers without an authserv-id (eg postfix can add those for smtp auth, see #25). With trusted mta's only headers that start with one of your authserv-id's are used. So make sure your mta adds an authserv-id and removes Authentication-Results headers with that authserv-id from incoming mail (see [section 5](https://www.rfc-editor.org/rfc/rfc8601#section-5) of RFC8601), then set it here.
+Without trusted mta's every Authentication-Results header is used, also headers without an authserv-id (eg postfix can add those for smtp auth, see #25), so any sender can add a header with a passing result. With trusted mta's only headers that start with one of your authserv-id's are used. So make sure your mta adds an authserv-id and removes Authentication-Results headers with that authserv-id from incoming mail (see [section 5](https://www.rfc-editor.org/rfc/rfc8601#section-5) of RFC8601), then set it here.
 
 ### Multiple From addresses
-A From header can contain more than one address. Mail clients don't send this, but it can be used to show a spoofed second author next to a valid signature of the first one. So when the addresses have different domains, the status is never a pass.
+A From header can contain more than one address ([RFC5322 section 3.6.2](https://www.rfc-editor.org/rfc/rfc5322#section-3.6.2)). Mail clients don't send this, but it can be used to show a spoofed second author next to a valid signature of the first one. So when the addresses have different domains, the status is never a pass.
 
 ## Translations
 
 Similar to the roundcube project itself this plugin uses Transifex for translations. Please make any translation changes here: https://app.transifex.com/roundcube/roundcube-webmail/plugin-authres_status/
 
 ## Tested
-Requires Roundcube 1.6 or higher and PHP 8.0 or higher, tested on 1.6 and 1.7
+Requires Roundcube 1.6 or higher and PHP 8.1 or higher, tested on 1.6 and 1.7

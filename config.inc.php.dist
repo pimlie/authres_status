@@ -29,6 +29,7 @@ $config = [];
 //$config['show_statuses'] = authres_status::STATUS_ALL;
 
 // To only show authentication results from mta's you trust, add their authserv-id's here
+// without it any sender can add a header with a passing result
 //$config['trusted_mtas'] = ['your.mta.hostname'];
 
 // Max size (in bytes) of all Authentication-Results headers of a message, eg a forwarded message has one per hop.
