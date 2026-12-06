@@ -36,6 +36,10 @@ class CheckAuthorTest extends TestCase
             // dmarc and spf
             'dmarc from' => ['dmarc', ['header' => ['from' => 'example.com']], 'a@example.com', ['example.com', true]],
             'spf mailfrom address' => ['spf', ['smtp' => ['mailfrom' => 'bounce@example.com']], 'a@example.com', ['example.com', true]],
+            'spf mailfrom in angle brackets' => ['spf', ['smtp' => ['mailfrom' => '<bounce@example.com>']], 'a@example.com', ['example.com', true]],
+            'spf helo when mailfrom is missing' => ['spf', ['smtp' => ['helo' => 'mail.example.com']], 'a@mail.example.com', ['mail.example.com', true]],
+            'spf helo when mailfrom is empty' => ['spf', ['smtp' => ['mailfrom' => '', 'helo' => 'mail.example.com']], 'a@mail.example.com', ['mail.example.com', true]],
+            'spf helo when mailfrom is null' => ['spf', ['smtp' => ['mailfrom' => '<>', 'helo' => 'mail.example.com']], 'a@mail.example.com', ['mail.example.com', true]],
             'spf mailfrom of another domain' => ['spf', ['smtp' => ['mailfrom' => 'bounce@other.net']], 'a@example.com', ['other.net', false]],
 
             // smtp auth

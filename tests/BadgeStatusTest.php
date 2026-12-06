@@ -103,6 +103,8 @@ class BadgeStatusTest extends TestCase
 
             // spf
             'spf of the author' => [$alice, 'mail.example.net; spf=pass smtp.mailfrom=alice@example.org', 'signaturepass'],
+            'spf of a bounce, empty mailfrom' => ['MAILER-DAEMON@mail.example.org', 'mail.example.net; spf=pass smtp.mailfrom="" smtp.helo=mail.example.org', 'signaturepass'],
+            'spf of a bounce, null mailfrom' => ['MAILER-DAEMON@mail.example.org', 'mail.example.net; spf=pass smtp.mailfrom=<> smtp.helo=mail.example.org', 'signaturepass'],
             'outlook, dkim timeout' => [$alice, 'spf=pass (sender IP is 198.51.100.7) smtp.mailfrom=example.org; dkim=timeout (key query timeout) header.d=example.org', 'partialpass'],
             'only dkim timeout' => [$alice, 'mail.example.net; dkim=timeout header.d=example.org', 'temporaryinvalid'],
             'spf of the author, mailfrom without user' => [$alice, 'mail.example.net; spf=pass smtp.mailfrom=example.org', 'signaturepass'],

@@ -475,8 +475,8 @@ class authres_status extends rcube_plugin
             // from is used with dmarc results (RFC 7489 section 11.2)
             $pvalue = $header['from'] ?? '';
         } elseif ($result['method'] === 'spf') {
-            // helo is checked when there is no mailfrom, eg for bounces (RFC 7208 section 2.3)
-            $pvalue = $smtp['mailfrom'] ?? $smtp['helo'] ?? '';
+            // helo is checked when mailfrom is missing or empty, eg for bounces (RFC 7208 section 2.3 and 2.4)
+            $pvalue = trim($smtp['mailfrom'] ?? '', '<>') ?: ($smtp['helo'] ?? '');
         } elseif ($result['method'] === 'auth') {
             // mailfrom is only the AUTH parameter of MAIL FROM, it never replaces who logged in (RFC 4954)
             $pvalue = $smtp['auth'] ?? $smtp['mailfrom'] ?? '';
