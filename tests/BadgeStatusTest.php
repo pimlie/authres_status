@@ -179,6 +179,44 @@ EOT;
         $this->assertEmpty($plugin->get_authentication_status($headers, authres_status::STATUS_PASS));
     }
 
+    public function test_filter_shows_nothing_without_statuses()
+    {
+        $headers = $this->create_header_object('mx.example.org; dkim=pass header.d=example.org', 'Alice <alice@example.org>');
+
+        $plugin = new authres_status();
+        $this->assertEmpty($plugin->get_authentication_status($headers, 0));
+    }
+
+    /**
+     * @dataProvider provide_statuses
+     */
+    public function test_filter_shows_only_own_status($status, $authres_header)
+    {
+        $headers = $this->create_header_object($authres_header, 'Alice <alice@example.org>');
+        // only counts without an auth results header
+        $headers->others['dkim-signature'] = 'v=1; a=rsa-sha256; d=example.org; s=sel; bh=AAAA; b=BBBB';
+
+        $plugin = new authres_status();
+        foreach ([1, 2, 4, 8, 16, 32, 64] as $show_statuses) {
+            $result = $plugin->get_authentication_status($headers, $show_statuses);
+
+            $this->assertSame($show_statuses === $status, $result !== '');
+        }
+    }
+
+    public static function provide_statuses()
+    {
+        return array(
+            'no signature' => [1, 'mx.example.org; dkim=none'],
+            'no auth results' => [2, null],
+            'pass' => [4, 'mx.example.org; dkim=pass header.d=example.org'],
+            'partial pass' => [8, 'mx.example.org; dkim=pass header.d=example.org; spf=softfail smtp.mailfrom=example.org'],
+            'third party' => [16, 'mx.example.org; dkim=pass header.d=esp.example'],
+            'temporary invalid' => [32, 'mx.example.org; spf=softfail smtp.mailfrom=example.org'],
+            'invalid' => [64, 'mx.example.org; dkim=fail header.d=example.org'],
+        );
+    }
+
     protected function create_header_object($authres_header, $from)
     {
         $headers = new stdClass;

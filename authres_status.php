@@ -299,7 +299,7 @@ class authres_status extends rcube_plugin
         return $results;
     }
 
-    public function get_authentication_status($headers, $show_statuses = 0)
+    public function get_authentication_status($headers, $show_statuses = self::STATUS_ALL)
     {
         $dmarcFailed = false;
         $thirdTitle = '';
@@ -421,7 +421,7 @@ class authres_status extends rcube_plugin
             }
         }
 
-        if (!$show_statuses || ($show_statuses & $status)) {
+        if ($show_statuses & $status) {
             return '<img src="' . $this->image_url($image) . '" alt="' . $alt . '" title="' . $this->gettext($alt) . htmlentities($title ?? '') . '" class="authres-status-img" /> ';
         }
 
