@@ -39,6 +39,7 @@ class BadgeStatusTest extends TestCase
 
             // microsoft 365
             'm365' => ['Bob <bob@contoso.com>', 'spf=pass (sender IP is 40.107.22.50) smtp.mailfrom=contoso.com; dkim=pass (signature was verified) header.d=contoso.com;dmarc=pass action=none header.from=contoso.com;compauth=pass reason=100', 'signaturepass'],
+            'm365, mixed case' => ['Bob <Bob@Contoso.com>', 'spf=pass (sender IP is 40.107.22.50) smtp.mailfrom=Contoso.com; dkim=pass (signature was verified) header.d=contoso.com;dmarc=pass action=none header.from=Contoso.com;compauth=pass reason=100', 'signaturepass'],
             'm365, dkim of another domain and dmarc none' => [$ceo, 'spf=pass (sender IP is 203.0.113.5) smtp.mailfrom=evil.example; dkim=pass (signature was verified) header.d=evil.example;dmarc=none action=none header.from=victim.example;compauth=fail reason=001', 'thirdparty'],
             'm365, not signed and spf of another domain' => [$ceo, 'spf=pass (sender IP is 203.0.113.5) smtp.mailfrom=evil.example; dkim=none (message not signed) header.d=none;dmarc=none action=none header.from=victim.example;compauth=fail reason=001', 'thirdparty'],
             'm365, dmarc fail' => [$ceo, 'spf=fail (sender IP is 203.0.113.5) smtp.mailfrom=victim.example; dkim=none (message not signed) header.d=none;dmarc=fail action=quarantine header.from=victim.example;compauth=fail reason=000', 'invalidsignature'],
@@ -87,6 +88,9 @@ class BadgeStatusTest extends TestCase
             'signed by a subdomain' => [$alice, 'mail.example.net; dkim=pass header.d=em.example.org header.s=sel header.b=AAAA', 'thirdparty'],
             'author domain ends with signing domain' => ['Alice <alice@notexample.org>', 'mail.example.net; dkim=pass header.d=example.org header.s=sel header.b=AAAA', 'thirdparty'],
             'signing domain starts with author domain' => [$alice, 'mail.example.net; dkim=pass header.d=example.org.evil.example header.s=sel header.b=AAAA', 'thirdparty'],
+            'uppercase in from' => ['Alice <Alice@Example.ORG>', 'mail.example.net; dkim=pass header.d=example.org header.s=sel header.b=AAAA', 'signaturepass'],
+            'uppercase in smtp.mailfrom' => [$alice, 'mail.example.net; spf=pass smtp.mailfrom=Example.ORG', 'signaturepass'],
+            'uppercase in header.d' => [$alice, 'mail.example.net; dkim=pass header.d=Example.ORG header.s=sel header.b=AAAA', 'signaturepass'],
 
             // a pass that says nothing about the author
             'dkim without properties' => [$ceo, 'mail.example.net; dkim=pass', 'thirdparty'],

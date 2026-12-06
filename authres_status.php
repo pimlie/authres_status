@@ -312,7 +312,7 @@ class authres_status extends rcube_plugin
         // form counts: "Name <user@example.com>", "<user@example.com>" and a bare
         // "user@example.com" (RFC 5322, section 3.4)
         $from = rcube_mime::decode_address_list((string) $headers->from, 1, false);
-        $authorEmail = $from[1]['mailto'] ?? '';
+        $authorEmail = strtolower($from[1]['mailto'] ?? '');
         $authorDomain = explode('@', $authorEmail, 2)[1] ?? '';
 
         $hasAuthenticationResultHeaders = (bool) isset($headers->others['authentication-results']);
@@ -331,8 +331,8 @@ class authres_status extends rcube_plugin
                 /* Verify if its an author's domain signature or a third party
                 */
                 if ($resultStatus === self::STATUS_PASS) {
-                    $header = $result['props']['header'] ?? [];
-                    $smtp = $result['props']['smtp'] ?? [];
+                    $header = array_map('strtolower', $result['props']['header'] ?? []);
+                    $smtp = array_map('strtolower', $result['props']['smtp'] ?? []);
                     $pvalue = ''; // pvalue refers to the definition in RFC-5451 (p10)
 
                     if ($result['method'] === 'dkim' || $result['method'] === 'domainkeys') {
