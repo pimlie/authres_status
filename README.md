@@ -24,7 +24,7 @@ Authentication-Results: example.com;
 
 The text between `Authentication-Results:` and the first `;` is the authserv-id, in the example above it is `example.com`.
 
-Without trusted mta's every Authentication-Results header is used, also headers without an authserv-id (eg postfix can add those for smtp auth, see #25), so any sender can add a header with a passing result. With trusted mta's only headers that start with one of your authserv-id's are used. So make sure your mta adds an authserv-id and removes Authentication-Results headers with that authserv-id from incoming mail (see [section 5](https://www.rfc-editor.org/rfc/rfc8601#section-5) of RFC8601), then set it here.
+Without trusted mta's only headers with the same authserv-id as the newest header are used, as the newest header is added by your own mta (if the newest header has no authserv-id, eg postfix can add those for smtp auth, see #25, only headers without an authserv-id are used). With trusted mta's only headers that start with one of your authserv-id's are used, an authserv-id like `@example.com` trusts `example.com` and all its subdomains (eg when you have more than one mx). So make sure your mta adds an authserv-id and removes Authentication-Results headers with that authserv-id from incoming mail (see [section 5](https://www.rfc-editor.org/rfc/rfc8601#section-5) of RFC8601), then set it here.
 
 ### Multiple From addresses
 A From header can contain more than one address ([RFC5322 section 3.6.2](https://www.rfc-editor.org/rfc/rfc5322#section-3.6.2)). Mail clients don't send this, but it can be used to show a spoofed second author next to a valid signature of the first one. So when the addresses have different domains, the status is never a pass.
