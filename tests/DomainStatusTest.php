@@ -19,7 +19,7 @@ class DomainStatusTest extends TestCase
         $result = $plugin->get_authentication_status($headers);
 
         $expected = <<<EOT
-<img src="plugins/authres_status/images/status_pass.png" alt="signaturepass" title="Valid signature(s) from the sender's domain. verified by dkim=pass (1024-bit key; secure)" class="authres-status-img"> 
+<img src="plugins/authres_status/images/status_pass.png" alt="Valid signature(s) from the sender's domain. verified by dkim=pass (1024-bit key; secure)" title="Valid signature(s) from the sender's domain. verified by dkim=pass (1024-bit key; secure)" class="authres-status-img authres-status-signaturepass"> 
 EOT;
 
         $this->assertEquals($expected, $result);
@@ -35,7 +35,7 @@ EOT;
         $result = $plugin->get_authentication_status($headers);
 
         $expected = <<<EOT
-<img src="plugins/authres_status/images/status_pass.png" alt="signaturepass" title="Valid signature(s) from the sender's domain. verified by dkim=pass (1024-bit key; secure)" class="authres-status-img"> 
+<img src="plugins/authres_status/images/status_pass.png" alt="Valid signature(s) from the sender's domain. verified by dkim=pass (1024-bit key; secure)" title="Valid signature(s) from the sender's domain. verified by dkim=pass (1024-bit key; secure)" class="authres-status-img authres-status-signaturepass"> 
 EOT;
 
         $this->assertEquals($expected, $result);
@@ -49,7 +49,7 @@ EOT;
         $result = $plugin->get_authentication_status($headers);
 
         $expected = <<<EOT
-<img src="plugins/authres_status/images/status_pass.png" alt="signaturepass" title="Valid signature(s) from the sender's domain. verified by dkim=pass; dkim=pass" class="authres-status-img"> 
+<img src="plugins/authres_status/images/status_pass.png" alt="Valid signature(s) from the sender's domain. verified by dkim=pass; dkim=pass" title="Valid signature(s) from the sender's domain. verified by dkim=pass; dkim=pass" class="authres-status-img authres-status-signaturepass"> 
 EOT;
 
         $this->assertEquals($expected, $result);
@@ -63,7 +63,7 @@ EOT;
         $result = $plugin->get_authentication_status($headers);
 
         $expected = <<<EOT
-<img src="plugins/authres_status/images/status_third.png" alt="thirdparty" title="Signed by third party, signature is present but for different domain than from address. verified for mail.3rdparty.com by dkim=pass (1024-bit key; unprotected)" class="authres-status-img"> 
+<img src="plugins/authres_status/images/status_third.png" alt="Signed by third party, signature is present but for different domain than from address. verified for mail.3rdparty.com by dkim=pass (1024-bit key; unprotected)" title="Signed by third party, signature is present but for different domain than from address. verified for mail.3rdparty.com by dkim=pass (1024-bit key; unprotected)" class="authres-status-img authres-status-thirdparty"> 
 EOT;
 
         $this->assertEquals($expected, $result);
@@ -77,7 +77,7 @@ EOT;
         $result = $plugin->get_authentication_status($headers);
 
         $expected = <<<EOT
-<img src="plugins/authres_status/images/status_pass.png" alt="signaturepass" title="Valid signature(s) from the sender's domain. verified by auth=pass" class="authres-status-img"> 
+<img src="plugins/authres_status/images/status_pass.png" alt="Valid signature(s) from the sender's domain. verified by auth=pass" title="Valid signature(s) from the sender's domain. verified by auth=pass" class="authres-status-img authres-status-signaturepass"> 
 EOT;
 
         $this->assertEquals($expected, $result);
@@ -91,7 +91,7 @@ EOT;
         $result = $plugin->get_authentication_status($headers);
 
         $expected = <<<EOT
-<img src="plugins/authres_status/images/status_third.png" alt="thirdparty" title="Signed by third party, signature is present but for different domain than from address. verified for sendonly by auth=pass" class="authres-status-img"> 
+<img src="plugins/authres_status/images/status_third.png" alt="Signed by third party, signature is present but for different domain than from address. verified for sendonly by auth=pass" title="Signed by third party, signature is present but for different domain than from address. verified for sendonly by auth=pass" class="authres-status-img authres-status-thirdparty"> 
 EOT;
 
         $this->assertEquals($expected, $result);
@@ -105,7 +105,7 @@ EOT;
         $result = $plugin->get_authentication_status($headers);
 
         $expected = <<<EOT
-<img src="plugins/authres_status/images/status_pass.png" alt="signaturepass" title="Valid signature(s) from the sender's domain. verified by dmarc=pass (p=none dis=none)" class="authres-status-img"> 
+<img src="plugins/authres_status/images/status_pass.png" alt="Valid signature(s) from the sender's domain. verified by dmarc=pass (p=none dis=none)" title="Valid signature(s) from the sender's domain. verified by dmarc=pass (p=none dis=none)" class="authres-status-img authres-status-signaturepass"> 
 EOT;
 
         $this->assertEquals($expected, $result);
@@ -119,7 +119,7 @@ EOT;
         $result = $plugin->get_authentication_status($headers);
 
         $expected = <<<EOT
-<img src="plugins/authres_status/images/status_fail.png" alt="invalidsignature" title="Signature is not valid! verified by arc=fail (signature failed)" class="authres-status-img"> 
+<img src="plugins/authres_status/images/status_fail.png" alt="Signature is not valid! verified by arc=fail (signature failed)" title="Signature is not valid! verified by arc=fail (signature failed)" class="authres-status-img authres-status-invalidsignature"> 
 EOT;
 
         $this->assertEquals($expected, $result);
@@ -133,7 +133,7 @@ EOT;
         $result = $plugin->get_authentication_status($headers);
 
         $expected = <<<EOT
-<img src="plugins/authres_status/images/status_nosig.png" alt="nosignature" title="No signature information arc=none" class="authres-status-img"> 
+<img src="plugins/authres_status/images/status_nosig.png" alt="No signature information arc=none" title="No signature information arc=none" class="authres-status-img authres-status-nosignature"> 
 EOT;
 
         $this->assertEquals($expected, $result);
@@ -147,7 +147,7 @@ EOT;
         $result = $plugin->get_authentication_status($headers);
 
         $expected = <<<EOT
-<img src="plugins/authres_status/images/status_pass.png" alt="signaturepass" title="Valid signature(s) from the sender's domain. verified by dkim=pass (1024-bit key; secure); arc=none" class="authres-status-img"> 
+<img src="plugins/authres_status/images/status_pass.png" alt="Valid signature(s) from the sender's domain. verified by dkim=pass (1024-bit key; secure); arc=none" title="Valid signature(s) from the sender's domain. verified by dkim=pass (1024-bit key; secure); arc=none" class="authres-status-img authres-status-signaturepass"> 
 EOT;
 
         $this->assertEquals($expected, $result);
@@ -161,7 +161,7 @@ EOT;
         $result = $plugin->get_authentication_status($headers);
 
         $expected = <<<EOT
-<img src="plugins/authres_status/images/status_fail.png" alt="invalidsignature" title="Signature is not valid! verified by dkim=pass; dmarc=fail" class="authres-status-img"> 
+<img src="plugins/authres_status/images/status_fail.png" alt="Signature is not valid! verified by dkim=pass; dmarc=fail" title="Signature is not valid! verified by dkim=pass; dmarc=fail" class="authres-status-img authres-status-invalidsignature"> 
 EOT;
 
         $this->assertEquals($expected, $result);
@@ -176,7 +176,7 @@ EOT;
         $result = $plugin->get_authentication_status($headers);
 
         $expected = <<<EOT
-<img src="plugins/authres_status/images/status_nores.png" alt="noauthresults" title="Signature found but no auth. results header. Server configuration problem?" class="authres-status-img"> 
+<img src="plugins/authres_status/images/status_nores.png" alt="Signature found but no auth. results header. Server configuration problem?" title="Signature found but no auth. results header. Server configuration problem?" class="authres-status-img authres-status-noauthresults"> 
 EOT;
 
         $this->assertEquals($expected, $result);
@@ -190,7 +190,7 @@ EOT;
         $result = $plugin->get_authentication_status($headers);
 
         $expected = <<<EOT
-<img src="plugins/authres_status/images/status_fail.png" alt="invalidsignature" title="Signature is not valid! verified by dkim=fail (&quot;body hash&quot; &lt;b&gt;did&lt;/b&gt; not verify)" class="authres-status-img"> 
+<img src="plugins/authres_status/images/status_fail.png" alt="Signature is not valid! verified by dkim=fail (&quot;body hash&quot; &lt;b&gt;did&lt;/b&gt; not verify)" title="Signature is not valid! verified by dkim=fail (&quot;body hash&quot; &lt;b&gt;did&lt;/b&gt; not verify)" class="authres-status-img authres-status-invalidsignature"> 
 EOT;
 
         $this->assertEquals($expected, $result);
@@ -208,7 +208,7 @@ EOT;
         $result = $plugin->get_authentication_status($headers);
 
         $expected = <<<EOT
-<img src="plugins/authres_status/images/status_nores.png" alt="noauthresults" title="Signatur gefunden aber keinen &quot;auth. results header&quot;. Serverkonfiguration korrekt?" class="authres-status-img"> 
+<img src="plugins/authres_status/images/status_nores.png" alt="Signatur gefunden aber keinen &quot;auth. results header&quot;. Serverkonfiguration korrekt?" title="Signatur gefunden aber keinen &quot;auth. results header&quot;. Serverkonfiguration korrekt?" class="authres-status-img authres-status-noauthresults"> 
 EOT;
 
         $this->assertEquals($expected, $result);
@@ -225,7 +225,7 @@ EOT;
         $result = $plugin->get_authentication_status($headers);
 
         $expected = <<<EOT
-<img src="plugins/authres_status/images/status_pass.png" alt="signaturepass" title="Gültige Signatur(en) von der Domain des Absenders. Verifiziert durch dkim=pass" class="authres-status-img"> 
+<img src="plugins/authres_status/images/status_pass.png" alt="Gültige Signatur(en) von der Domain des Absenders. Verifiziert durch dkim=pass" title="Gültige Signatur(en) von der Domain des Absenders. Verifiziert durch dkim=pass" class="authres-status-img authres-status-signaturepass"> 
 EOT;
 
         $this->assertEquals($expected, $result);

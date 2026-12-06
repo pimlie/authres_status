@@ -27,7 +27,7 @@ class FromHeaderFormsTest extends TestCase
 
         $html = (new authres_status())->get_authentication_status($headers);
 
-        return preg_match('/alt="([^"]*)"/', $html, $m) ? $m[1] : '';
+        return preg_match('/authres-status-img authres-status-(\w+)/', $html, $m) ? $m[1] : '';
     }
 
     public static function provide_from_forms(): iterable

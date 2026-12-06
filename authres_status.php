@@ -415,14 +415,14 @@ class authres_status extends rcube_plugin
 
         if ($status == self::STATUS_NOSIG) {
             $image = 'status_nosig.png';
-            $alt = 'nosignature';
+            $label = 'nosignature';
         } elseif ($status == self::STATUS_NORES) {
             $image = 'status_nores.png';
-            $alt = 'noauthresults';
+            $label = 'noauthresults';
         } elseif (($status == self::STATUS_PASS) || ($status == self::STATUS_PASS + self::STATUS_THIRD)) {
             $status = self::STATUS_PASS;
             $image = 'status_pass.png';
-            $alt = 'signaturepass';
+            $label = 'signaturepass';
         } else {
             // at least one auth method was passed, show partial pass
             // unless DMARC failed, then we should fail all auth
@@ -430,30 +430,31 @@ class authres_status extends rcube_plugin
             if (($status & self::STATUS_PASS) && !$dmarcFailed) {
                 $status = self::STATUS_PARS;
                 $image = 'status_partial_pass.png';
-                $alt = 'partialpass';
+                $label = 'partialpass';
             } elseif ($status >= self::STATUS_FAIL) {
                 $status = self::STATUS_FAIL;
                 $image = 'status_fail.png';
-                $alt = 'invalidsignature';
+                $label = 'invalidsignature';
             } elseif ($status >= self::STATUS_WARN) {
                 $status = self::STATUS_WARN;
                 $image = 'status_warn.png';
-                $alt = 'temporaryinvalid';
+                $label = 'temporaryinvalid';
             } elseif ($status >= self::STATUS_THIRD) {
                 $title = $thirdTitle;
                 $image = 'status_third.png';
-                $alt = 'thirdparty';
+                $label = 'thirdparty';
             }
         }
 
         if ($show_statuses & $status) {
             // not every translation ends with a space
-            $title = trim(trim($this->gettext($alt)) . ' ' . $title);
+            $title = trim(trim($this->gettext($label)) . ' ' . $title);
             return html::img([
                 'src' => $this->image_url($image),
-                'alt' => $alt,
+                // screen readers read the alt text, not always the title
+                'alt' => $title,
                 'title' => $title,
-                'class' => 'authres-status-img',
+                'class' => 'authres-status-img authres-status-' . $label,
             ]) . ' ';
         }
 

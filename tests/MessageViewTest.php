@@ -14,7 +14,7 @@ class MessageViewTest extends TestCase
         $result = $plugin->message_headers($this->create_hook_args('mail.domain.net; dkim=pass header.d=email.com'));
 
         $expected = <<<EOT
-<img src="plugins/authres_status/images/status_pass.png" alt="signaturepass" title="Valid signature(s) from the sender's domain. verified by dkim=pass" class="authres-status-img"> <span class="adr">Test</span>
+<img src="plugins/authres_status/images/status_pass.png" alt="Valid signature(s) from the sender's domain. verified by dkim=pass" title="Valid signature(s) from the sender's domain. verified by dkim=pass" class="authres-status-img authres-status-signaturepass"> <span class="adr">Test</span>
 EOT;
 
         $this->assertEquals($expected, $result['output']['from']['value']);
@@ -50,7 +50,7 @@ EOT;
         $result = $plugin->message_summary(['content' => '<div><span>From <span class="adr">Test</span> on <span>today</span></span></div>']);
 
         $expected = <<<'EOT'
-<div><span>From <img src="plugins/authres_status/images/status_pass.png" alt="signaturepass" title="Valid signature(s) from the sender's domain. verified by spf=pass (domain of bounce+$2@email.com \1 ${1})" class="authres-status-img">  <span class="adr"> Test</span> on <span>today</span></span></div>
+<div><span>From <img src="plugins/authres_status/images/status_pass.png" alt="Valid signature(s) from the sender's domain. verified by spf=pass (domain of bounce+$2@email.com \1 ${1})" title="Valid signature(s) from the sender's domain. verified by spf=pass (domain of bounce+$2@email.com \1 ${1})" class="authres-status-img authres-status-signaturepass">  <span class="adr"> Test</span> on <span>today</span></span></div>
 EOT;
 
         $this->assertEquals($expected, $result['content']);
