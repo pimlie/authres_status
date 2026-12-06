@@ -332,7 +332,8 @@ class authres_status extends rcube_plugin
         $authorEmails = array_unique(array_map(fn($address) => strtolower($address['mailto'] ?? ''), $from));
         $authorDomains = array_unique(array_map(fn($email) => explode('@', $email, 2)[1] ?? '', $authorEmails));
 
-        // From can have more than one address (RFC 5322 section 3.6.2, RFC 7489 section 6.6.1), only check the domain when they all have the same domain
+        // From can have more than one address (RFC 5322 section 3.6.2), but mail clients don't send that and receivers may reject it (RFC 7489 section 6.6.1)
+        // it can be used to show a spoofed second author next to a valid signature, so only check the domain when all addresses have the same domain
         if (count($authorEmails) == 1) {
             $authorEmail = reset($authorEmails);
         } elseif (count($authorDomains) == 1) {
