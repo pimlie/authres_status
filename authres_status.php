@@ -47,7 +47,8 @@ class authres_status extends rcube_plugin
         "temperror" => self::STATUS_WARN,
         "permerror" => self::STATUS_FAIL,
         "hardfail"  => self::STATUS_FAIL,
-        "softfail"  => self::STATUS_WARN
+        "softfail"  => self::STATUS_WARN,
+        "timeout"   => self::STATUS_WARN, // not in the RFC, but used by Outlook, eg 'dkim=timeout (key query timeout)'
     ];
 
     private static $RFC5451_ptypes = ["smtp", "header", "body", "policy"];
