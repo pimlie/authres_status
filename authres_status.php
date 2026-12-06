@@ -327,7 +327,6 @@ class authres_status extends rcube_plugin
         // Extract emailaddress from From: header
         $from = rcube_mime::decode_address_list((string) $headers->from, 1, false);
         $authorEmail = strtolower($from[1]['mailto'] ?? '');
-        $authorDomain = explode('@', $authorEmail, 2)[1] ?? '';
 
         $hasAuthenticationResultHeaders = (bool) isset($headers->others['authentication-results']);
         if ($hasAuthenticationResultHeaders) {
@@ -344,35 +343,7 @@ class authres_status extends rcube_plugin
                 /* Verify if its an author's domain signature or a third party
                 */
                 if ($resultStatus === self::STATUS_PASS) {
-                    $header = array_map('strtolower', $result['props']['header'] ?? []);
-                    $smtp = array_map('strtolower', $result['props']['smtp'] ?? []);
-                    $pvalue = ''; // pvalue refers to the definition in RFC-5451 (p10)
-
-                    if ($result['method'] === 'dkim' || $result['method'] === 'domainkeys') {
-                        // d is required, but still not always present
-                        $pvalue = $header['d'] ?? $header['i'] ?? '';
-                    } elseif ($result['method'] === 'dmarc') {
-                        // from is used with dmarc results
-                        $pvalue = $header['from'] ?? '';
-                    } elseif ($result['method'] === 'spf') {
-                        $pvalue = $smtp['mailfrom'] ?? '';
-                    } elseif ($result['method'] === 'auth') {
-                        $pvalue = $smtp['auth'] ?? '';
-
-                        if ($pvalue !== $authorEmail) {
-                            // auth can be a login name, mailfrom is used with smtp.auth results (RFC-4954)
-                            $pvalue = $smtp['mailfrom'] ?? $pvalue;
-                        }
-                    }
-
-                    if ($result['method'] === 'auth') {
-                        $isAuthorValid = $authorDomain && $pvalue === $authorEmail;
-                    } else {
-                        // i and mailfrom can be an address
-                        $pvalue = preg_replace('/^.*@/', '', $pvalue);
-                        // the author can also use a subdomain of the signing domain
-                        $isAuthorValid = $pvalue && ($pvalue === $authorDomain || str_ends_with($authorDomain, '.' . $pvalue));
-                    }
+                    [$pvalue, $isAuthorValid] = self::check_author($result, $authorEmail);
 
                     if (!$isAuthorValid) {
                         $resultStatus = self::STATUS_THIRD;
@@ -449,6 +420,40 @@ class authres_status extends rcube_plugin
         }
 
         return '';
+    }
+
+    // returns the domain (or address for auth) a passed result is for, and whether that is the author's
+    public static function check_author($result, $authorEmail)
+    {
+        $authorDomain = explode('@', $authorEmail, 2)[1] ?? '';
+        $header = array_map('strtolower', $result['props']['header'] ?? []);
+        $smtp = array_map('strtolower', $result['props']['smtp'] ?? []);
+        $pvalue = ''; // pvalue refers to the definition in RFC-5451 (p10)
+
+        if ($result['method'] === 'dkim' || $result['method'] === 'domainkeys') {
+            // d is required, but still not always present
+            $pvalue = $header['d'] ?? $header['i'] ?? '';
+        } elseif ($result['method'] === 'dmarc') {
+            // from is used with dmarc results
+            $pvalue = $header['from'] ?? '';
+        } elseif ($result['method'] === 'spf') {
+            $pvalue = $smtp['mailfrom'] ?? '';
+        } elseif ($result['method'] === 'auth') {
+            $pvalue = $smtp['auth'] ?? '';
+
+            if ($pvalue !== $authorEmail) {
+                // auth can be a login name, mailfrom is used with smtp.auth results (RFC-4954)
+                $pvalue = $smtp['mailfrom'] ?? $pvalue;
+            }
+
+            return [$pvalue, $authorDomain && $pvalue === $authorEmail];
+        }
+
+        // i and mailfrom can be an address
+        $pvalue = preg_replace('/^.*@/', '', $pvalue);
+
+        // the author can also use a subdomain of the signing domain
+        return [$pvalue, $pvalue && ($pvalue === $authorDomain || str_ends_with($authorDomain, '.' . $pvalue))];
     }
 
     protected function image_url($image)
