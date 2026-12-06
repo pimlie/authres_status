@@ -31,4 +31,4 @@ Without trusted mta's every Authentication-Results header is used, also headers 
 Similar to the roundcube project itself this plugin uses Transifex for translations. Please make any translation changes here: https://app.transifex.com/roundcube/roundcube-webmail/plugin-authres_status/
 
 ## Tested
-Tested on Roundcube 1.6 and 1.7, requires PHP 8.0 or higher
+Requires Roundcube 1.6 or higher and PHP 8.0 or higher, tested on 1.6 and 1.7
