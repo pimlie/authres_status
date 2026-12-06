@@ -432,47 +432,11 @@ class authres_status extends rcube_plugin
     protected function image_url($image)
     {
         $path = $this->urlbase . 'images/' . $image;
-        $output = $this->rcmail_output();
 
-        if (is_object($output) && method_exists($output, 'asset_url')) {
-            return $output->asset_url($path);
+        if (method_exists($this->api->output, 'asset_url')) {
+            return $this->api->output->asset_url($path);
         }
 
-        if (self::version_at_least($this->rcube_version(), '1.7.0')) {
-            return 'static.php/' . $path;
-        }
-
-        return $path;
-    }
-
-    /**
-     * Whether $version is at least $minimum, compared by major.minor.patch
-     *
-     * Missing parts count as 0 and anything after the numbers is ignored, so pre-releases
-     * like 1.7-rc1 or 1.7-git count as 1.7.0. (PHP's version_compare() puts them before 1.7.0.)
-     */
-    public static function version_at_least($version, $minimum)
-    {
-        return version_compare(self::version_numbers($version), self::version_numbers($minimum), '>=');
-    }
-
-    /**
-     * The major.minor.patch part of a version, e.g. "1.7.0" for "1.7-rc1"
-     */
-    private static function version_numbers($version)
-    {
-        preg_match('/^(\d+)(?:\.(\d+))?(?:\.(\d+))?/', trim((string) $version), $m);
-
-        return (int) ($m[1] ?? 0) . '.' . (int) ($m[2] ?? 0) . '.' . (int) ($m[3] ?? 0);
-    }
-
-    protected function rcmail_output()
-    {
-        return class_exists('rcmail', false) ? rcmail::get_instance()->output : null;
-    }
-
-    protected function rcube_version()
-    {
-        return RCUBE_VERSION;
+        return (version_compare(RCUBE_VERSION, '1.6.99', '>') ? 'static.php/' : '') . $path;
     }
 }

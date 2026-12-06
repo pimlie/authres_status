@@ -12,6 +12,13 @@ class rcube_plugin
 {
 
     public $urlbase = 'plugins/authres_status/';
+    public $api;
+
+    public function __construct()
+    {
+        // like the json output, without asset_url()
+        $this->api = (object) ['output' => new stdClass()];
+    }
 
     public function add_texts($dir)
     {
