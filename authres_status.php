@@ -414,7 +414,9 @@ class authres_status extends rcube_plugin
         }
 
         if ($show_statuses & $status) {
-            return '<img src="' . $this->image_url($image) . '" alt="' . $alt . '" title="' . $this->gettext($alt) . htmlentities($title ?? '') . '" class="authres-status-img" /> ';
+            // not every translation ends with a space
+            $title = trim(trim($this->gettext($alt)) . ' ' . ($title ?? ''));
+            return html::img(array('src' => $this->image_url($image), 'alt' => $alt, 'title' => $title, 'class' => 'authres-status-img')) . ' ';
         }
 
         return '';

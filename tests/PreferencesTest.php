@@ -107,7 +107,6 @@ class PreferencesTest extends TestCase
 
         class_alias(get_class($rcmail), 'rcmail');
         class_alias(get_class($rcmail), 'rcube'); // used by rcube_utils
-        define('RCUBE_CHARSET', 'UTF-8');
     }
 
     protected function plugin()

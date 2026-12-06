@@ -5,6 +5,9 @@ if (!defined('RCUBE_VERSION')) {
     define('RCUBE_VERSION', '1.6.0');
 }
 
+// used by Roundcube's html class
+define('RCUBE_CHARSET', 'UTF-8');
+
 class rcube_plugin
 {
 

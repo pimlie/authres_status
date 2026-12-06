@@ -136,7 +136,7 @@ class BadgeStatusTest extends TestCase
         $result = $plugin->get_authentication_status($headers);
 
         $expected = <<<EOT
-<img src="plugins/authres_status/images/status_third.png" alt="thirdparty" title="Signed by third party, signature is present but for different domain than from address. verified for evil.example by dkim=pass; for mail.evil.example by spf=pass" class="authres-status-img" /> 
+<img src="plugins/authres_status/images/status_third.png" alt="thirdparty" title="Signed by third party, signature is present but for different domain than from address. verified for evil.example by dkim=pass; for mail.evil.example by spf=pass" class="authres-status-img"> 
 EOT;
 
         $this->assertEquals($expected, $result);
@@ -153,7 +153,7 @@ EOT;
         $result = $plugin->get_authentication_status($headers);
 
         $expected = <<<EOT
-<img src="plugins/authres_status/images/status_third.png" alt="thirdparty" title="Signed by third party, signature is present but for different domain than from address. verified for evil.example by dkim=pass; by arc=pass; by sender-id=pass" class="authres-status-img" /> 
+<img src="plugins/authres_status/images/status_third.png" alt="thirdparty" title="Signed by third party, signature is present but for different domain than from address. verified for evil.example by dkim=pass; by arc=pass; by sender-id=pass" class="authres-status-img"> 
 EOT;
 
         $this->assertEquals($expected, $result);

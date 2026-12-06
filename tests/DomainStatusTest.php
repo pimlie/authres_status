@@ -19,7 +19,7 @@ class DomainStatusTest extends TestCase
         $result = $plugin->get_authentication_status($headers);
 
         $expected = <<<EOT
-<img src="plugins/authres_status/images/status_pass.png" alt="signaturepass" title="Valid signature(s) from the sender's domain. verified by dkim=pass (1024-bit key; secure)" class="authres-status-img" /> 
+<img src="plugins/authres_status/images/status_pass.png" alt="signaturepass" title="Valid signature(s) from the sender's domain. verified by dkim=pass (1024-bit key; secure)" class="authres-status-img"> 
 EOT;
 
         $this->assertEquals($expected, $result);
@@ -35,7 +35,7 @@ EOT;
         $result = $plugin->get_authentication_status($headers);
 
         $expected = <<<EOT
-<img src="plugins/authres_status/images/status_pass.png" alt="signaturepass" title="Valid signature(s) from the sender's domain. verified by dkim=pass (1024-bit key; secure)" class="authres-status-img" /> 
+<img src="plugins/authres_status/images/status_pass.png" alt="signaturepass" title="Valid signature(s) from the sender's domain. verified by dkim=pass (1024-bit key; secure)" class="authres-status-img"> 
 EOT;
 
         $this->assertEquals($expected, $result);
@@ -49,7 +49,7 @@ EOT;
         $result = $plugin->get_authentication_status($headers);
 
         $expected = <<<EOT
-<img src="plugins/authres_status/images/status_pass.png" alt="signaturepass" title="Valid signature(s) from the sender's domain. verified by dkim=pass; dkim=pass" class="authres-status-img" /> 
+<img src="plugins/authres_status/images/status_pass.png" alt="signaturepass" title="Valid signature(s) from the sender's domain. verified by dkim=pass; dkim=pass" class="authres-status-img"> 
 EOT;
 
         $this->assertEquals($expected, $result);
@@ -63,7 +63,7 @@ EOT;
         $result = $plugin->get_authentication_status($headers);
 
         $expected = <<<EOT
-<img src="plugins/authres_status/images/status_third.png" alt="thirdparty" title="Signed by third party, signature is present but for different domain than from address. verified for mail.3rdparty.com by dkim=pass (1024-bit key; unprotected)" class="authres-status-img" /> 
+<img src="plugins/authres_status/images/status_third.png" alt="thirdparty" title="Signed by third party, signature is present but for different domain than from address. verified for mail.3rdparty.com by dkim=pass (1024-bit key; unprotected)" class="authres-status-img"> 
 EOT;
 
         $this->assertEquals($expected, $result);
@@ -77,7 +77,7 @@ EOT;
         $result = $plugin->get_authentication_status($headers);
 
         $expected = <<<EOT
-<img src="plugins/authres_status/images/status_pass.png" alt="signaturepass" title="Valid signature(s) from the sender's domain. verified by auth=pass" class="authres-status-img" /> 
+<img src="plugins/authres_status/images/status_pass.png" alt="signaturepass" title="Valid signature(s) from the sender's domain. verified by auth=pass" class="authres-status-img"> 
 EOT;
 
         $this->assertEquals($expected, $result);
@@ -91,7 +91,7 @@ EOT;
         $result = $plugin->get_authentication_status($headers);
 
         $expected = <<<EOT
-<img src="plugins/authres_status/images/status_third.png" alt="thirdparty" title="Signed by third party, signature is present but for different domain than from address. verified for mail@example.com by auth=pass" class="authres-status-img" /> 
+<img src="plugins/authres_status/images/status_third.png" alt="thirdparty" title="Signed by third party, signature is present but for different domain than from address. verified for mail@example.com by auth=pass" class="authres-status-img"> 
 EOT;
 
         $this->assertEquals($expected, $result);
@@ -105,7 +105,7 @@ EOT;
         $result = $plugin->get_authentication_status($headers);
 
         $expected = <<<EOT
-<img src="plugins/authres_status/images/status_pass.png" alt="signaturepass" title="Valid signature(s) from the sender's domain. verified by dmarc=pass (p=none dis=none)" class="authres-status-img" /> 
+<img src="plugins/authres_status/images/status_pass.png" alt="signaturepass" title="Valid signature(s) from the sender's domain. verified by dmarc=pass (p=none dis=none)" class="authres-status-img"> 
 EOT;
 
         $this->assertEquals($expected, $result);
@@ -119,7 +119,7 @@ EOT;
         $result = $plugin->get_authentication_status($headers);
 
         $expected = <<<EOT
-<img src="plugins/authres_status/images/status_fail.png" alt="invalidsignature" title="Signature is not valid! verified by arc=fail (signature failed)" class="authres-status-img" /> 
+<img src="plugins/authres_status/images/status_fail.png" alt="invalidsignature" title="Signature is not valid! verified by arc=fail (signature failed)" class="authres-status-img"> 
 EOT;
 
         $this->assertEquals($expected, $result);
@@ -133,7 +133,7 @@ EOT;
         $result = $plugin->get_authentication_status($headers);
 
         $expected = <<<EOT
-<img src="plugins/authres_status/images/status_nosig.png" alt="nosignature" title="No signature informationarc=none" class="authres-status-img" /> 
+<img src="plugins/authres_status/images/status_nosig.png" alt="nosignature" title="No signature information arc=none" class="authres-status-img"> 
 EOT;
 
         $this->assertEquals($expected, $result);
@@ -147,7 +147,7 @@ EOT;
         $result = $plugin->get_authentication_status($headers);
 
         $expected = <<<EOT
-<img src="plugins/authres_status/images/status_pass.png" alt="signaturepass" title="Valid signature(s) from the sender's domain. verified by dkim=pass (1024-bit key; secure); arc=none" class="authres-status-img" /> 
+<img src="plugins/authres_status/images/status_pass.png" alt="signaturepass" title="Valid signature(s) from the sender's domain. verified by dkim=pass (1024-bit key; secure); arc=none" class="authres-status-img"> 
 EOT;
 
         $this->assertEquals($expected, $result);
@@ -161,7 +161,7 @@ EOT;
         $result = $plugin->get_authentication_status($headers);
 
         $expected = <<<EOT
-<img src="plugins/authres_status/images/status_fail.png" alt="invalidsignature" title="Signature is not valid! verified by dkim=pass; dmarc=fail" class="authres-status-img" /> 
+<img src="plugins/authres_status/images/status_fail.png" alt="invalidsignature" title="Signature is not valid! verified by dkim=pass; dmarc=fail" class="authres-status-img"> 
 EOT;
 
         $this->assertEquals($expected, $result);
@@ -176,10 +176,65 @@ EOT;
         $result = $plugin->get_authentication_status($headers);
 
         $expected = <<<EOT
-<img src="plugins/authres_status/images/status_nores.png" alt="noauthresults" title="Signature found but no auth. results header. Server configuration problem?" class="authres-status-img" /> 
+<img src="plugins/authres_status/images/status_nores.png" alt="noauthresults" title="Signature found but no auth. results header. Server configuration problem?" class="authres-status-img"> 
 EOT;
 
         $this->assertEquals($expected, $result);
+    }
+
+    public function test_result_comment_is_escaped()
+    {
+        $headers = $this->create_header_object('mail.domain.net; dkim=fail ("body hash" <b>did</b> not verify) header.d=email.com');
+
+        $plugin = new authres_status();
+        $result = $plugin->get_authentication_status($headers);
+
+        $expected = <<<EOT
+<img src="plugins/authres_status/images/status_fail.png" alt="invalidsignature" title="Signature is not valid! verified by dkim=fail (&quot;body hash&quot; &lt;b&gt;did&lt;/b&gt; not verify)" class="authres-status-img"> 
+EOT;
+
+        $this->assertEquals($expected, $result);
+    }
+
+    public function test_translation_with_quotes()
+    {
+        global $labels;
+        include __DIR__ . '/../localization/de_DE.inc';
+
+        $headers = $this->create_header_object(null);
+        $headers->others['dkim-signature'] = 'v=1; a=rsa-sha256; d=email.com; s=default; b=XXXXXXXX';
+
+        $plugin = new authres_status();
+        $result = $plugin->get_authentication_status($headers);
+
+        $expected = <<<EOT
+<img src="plugins/authres_status/images/status_nores.png" alt="noauthresults" title="Signatur gefunden aber keinen &quot;auth. results header&quot;. Serverkonfiguration korrekt?" class="authres-status-img"> 
+EOT;
+
+        $this->assertEquals($expected, $result);
+    }
+
+    public function test_translation_without_trailing_space()
+    {
+        global $labels;
+        include __DIR__ . '/../localization/de_DE.inc';
+
+        $headers = $this->create_header_object('mail.domain.net; dkim=pass header.d=email.com');
+
+        $plugin = new authres_status();
+        $result = $plugin->get_authentication_status($headers);
+
+        $expected = <<<EOT
+<img src="plugins/authres_status/images/status_pass.png" alt="signaturepass" title="Gültige Signatur(en) von der Domain des Absenders. Verifiziert durch dkim=pass" class="authres-status-img"> 
+EOT;
+
+        $this->assertEquals($expected, $result);
+    }
+
+    protected function tearDown(): void
+    {
+        // back to the en_US labels
+        unset($GLOBALS['labels']);
     }
 
     protected function create_header_object($authres_header, $from = 'Test <test@email.com>')
