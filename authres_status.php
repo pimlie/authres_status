@@ -150,17 +150,10 @@ class authres_status extends rcube_plugin
     public function preferences_save($args)
     {
         if ($args['section'] == 'authres_status') {
-            $args['prefs']['enable_authres_status_column'] = isset($_POST["_enable_authres_status_column"]) && $_POST["_enable_authres_status_column"] == 1;
+            $args['prefs']['enable_authres_status_column'] = rcube_utils::get_input_value('_enable_authres_status_column', rcube_utils::INPUT_POST) == 1;
 
-            if (isset($_POST['_trusted_mtas'])) {
-                $trusted_mtas = array_map(function($value) {
-                    return trim($value);
-                }, explode(",", $_POST["_trusted_mtas"]));
-
-                $args['prefs']['trusted_mtas'] = array_diff($trusted_mtas, array(""));
-            } else {
-                $args['prefs']['trusted_mtas'] = array();
-            }
+            $trusted_mtas = array_map('trim', explode(",", rcube_utils::get_input_string('_trusted_mtas', rcube_utils::INPUT_POST)));
+            $args['prefs']['trusted_mtas'] = array_diff($trusted_mtas, array(""));
 
             // browsers don't send unchecked boxes
             $args['prefs']['show_statuses'] = array_sum(array_map('intval', (array)rcube_utils::get_input_value('_show_statuses', rcube_utils::INPUT_POST)));

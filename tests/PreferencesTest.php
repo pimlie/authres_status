@@ -42,6 +42,28 @@ class PreferencesTest extends TestCase
         $this->assertSame([], $this->checked_statuses($prefs));
     }
 
+    public function test_enable_column()
+    {
+        $this->assertTrue($this->save(array('_enable_authres_status_column' => '1'))['enable_authres_status_column']);
+        $this->assertFalse($this->save(array())['enable_authres_status_column']);
+    }
+
+    public function test_trusted_mtas()
+    {
+        $prefs = $this->save(array('_trusted_mtas' => ' mx.example.org, ,mx2.example.org,'));
+        $this->assertSame(['mx.example.org', 'mx2.example.org'], array_values($prefs['trusted_mtas']));
+
+        $prefs = $this->save(array());
+        $this->assertSame([], $prefs['trusted_mtas']);
+    }
+
+    public function test_trusted_mtas_not_a_string()
+    {
+        $prefs = $this->save(array('_trusted_mtas' => ['mx.example.org']));
+
+        $this->assertSame([], $prefs['trusted_mtas']);
+    }
+
     protected function setUp(): void
     {
         // rcmail with only a config, which returns the given prefs
